@@ -1,0 +1,373 @@
+@import "tailwindcss";
+
+/* Manual class-based dark mode: `.dark` on <html> always wins over OS preference */
+@custom-variant dark (&:where(.dark, .dark *, .dark-theme, .dark-theme *));
+
+/* ---------- Design tokens ---------- */
+:root {
+  --canvas: #ffffff;
+  --surface: #f8fafc;
+  --surface-2: #f1f5f9;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --brand: #0f2942; /* navy in light */
+  --brand-soft: rgba(15, 41, 66, 0.06);
+  --accent: #f97316;
+  --accent-soft: rgba(249, 115, 22, 0.1);
+  --sky: #0284c7;
+  --ring: rgba(2, 132, 199, 0.35);
+  --grid: rgba(15, 41, 66, 0.05);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.12);
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #070d19;
+  --surface: #0e172a;
+  --surface-2: #121e35;
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --line: #1e293b;
+  --brand: #38bdf8; /* luminous sky structural highlight in dark */
+  --brand-soft: rgba(56, 189, 248, 0.08);
+  --accent: #f97316;
+  --accent-soft: rgba(249, 115, 22, 0.14);
+  --sky: #60a5fa;
+  --ring: rgba(56, 189, 248, 0.4);
+  --grid: rgba(56, 189, 248, 0.05);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-navy: #0f2942;
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-sky: var(--sky);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --shadow-card: var(--shadow);
+}
+
+/* ---------- Base ---------- */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+section[id] {
+  scroll-margin-top: 84px;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sky);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Smooth color transitions when toggling themes.
+   In @layer base so Tailwind `transition-*` utilities on the same element still win
+   (unlayered CSS would override them and kill hover-lift animations). */
+@layer base {
+  body,
+  header,
+  section,
+  footer,
+  .theme-fade {
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      color 0.35s ease;
+  }
+}
+
+/* ---------- Premium surface utilities ---------- */
+
+/* Cursor-tracking spotlight. SpotlightGroup sets --mx / --my per card on pointermove. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, -20%),
+    var(--accent-soft),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.spotlight::after {
+  /* 1px luminous border that follows the cursor */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, -20%),
+    color-mix(in srgb, var(--accent) 70%, transparent),
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.spotlight:hover::before,
+.spotlight:hover::after {
+  opacity: 1;
+}
+
+/* Animated gradient text for key phrases */
+.text-shine {
+  background: linear-gradient(100deg, var(--accent) 20%, #fdba74 40%, var(--accent) 60%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 6s linear infinite;
+}
+@keyframes shine {
+  to {
+    background-position: -220% center;
+  }
+}
+
+/* Soft aurora glow behind the hero */
+.hero-aurora {
+  background:
+    radial-gradient(60% 50% at 15% 10%, color-mix(in srgb, var(--sky) 14%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 85% 20%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
+}
+
+/* Infinite horizontal marquee (content duplicated once in markup) */
+.marquee {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* FAQ accordion chevron */
+details[open] > summary .faq-icon {
+  transform: rotate(45deg);
+  color: var(--accent);
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, transparent, var(--brand-soft), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+/* Chat typing indicator (AssistantWidget) */
+.typing-dot {
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes typing-bounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-fade {
+  animation: fade-in 0.25s ease both;
+}
+
+/* Scroll-reveal (driven by Reveal.tsx via IntersectionObserver) */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.select-chevron {
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2394a3b8' stroke-width='2' viewBox='0 0 24 24'><path d='m6 9 6 6 6-6'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+  padding-right: 2.5rem;
+}
+
+/* ---------- Coded mockup animations (components/visuals/Mockups.tsx) ---------- */
+.mock-float {
+  animation: mock-float 6s ease-in-out infinite;
+}
+.mock-float-delayed {
+  animation: mock-float 6s ease-in-out -3s infinite;
+}
+@keyframes mock-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.mock-bar {
+  transform-origin: bottom;
+  animation: mock-bar 3.2s ease-in-out infinite alternate;
+}
+@keyframes mock-bar {
+  from { transform: scaleY(0.55); }
+  to { transform: scaleY(1); }
+}
+.mock-dash {
+  animation: mock-dash 1.4s linear infinite;
+}
+@keyframes mock-dash {
+  to { stroke-dashoffset: -16; }
+}
+.mock-caret {
+  animation: mock-caret 1s steps(1) infinite;
+}
+@keyframes mock-caret {
+  50% { opacity: 0; }
+}
+.mock-line {
+  opacity: 0;
+  animation: mock-line 8s ease infinite both;
+}
+@keyframes mock-line {
+  0% { opacity: 0; transform: translateX(-4px); }
+  5%, 88% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mock-line { opacity: 1; animation: none; }
+}
