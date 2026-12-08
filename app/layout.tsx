@@ -10,7 +10,12 @@ const grotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-grotesk", 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
-  icons: { icon: "/favicon.svg" },
+  icons: {
+    icon:
+      process.env.GITHUB_PAGES === "true"
+        ? "/kesarin-tech/favicon.svg"
+        : "/favicon.svg",
+  },
   title: "Kesarin Tech — Intelligent Software & AI Automation",
   description:
     "Kesarin Tech designs custom AI agents, automated CRM pipelines, and high-performance web applications built for speed, reliability, and measurable growth.",
