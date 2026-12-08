@@ -23,11 +23,21 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 const CAPABILITIES: Record<string, string[]> = {
+  bot: ["AI Assistants", "LLM-Powered Features", "Workflow Automation", "Business Processes"],
   code: ["Business Applications", "Custom Dashboards", "Backend Systems", "API Development"],
-  bot: ["AI Agents", "LLM-Powered Applications", "Workflow Automation", "Intelligent Business Processes"],
-  globe: ["Business Websites", "Web Applications", "Responsive Interfaces", "Website Integrations"],
-  database: ["CRM Solutions", "Process Automation", "Third-Party Integrations", "Digital Transformation"],
+  globe: ["Business Websites", "Web Applications", "Responsive Interfaces", "CMS & Easy Updates"],
+  database: ["CRM Integrations", "API Integrations", "Webhooks", "Third-Party Services"],
 };
+
+/** Secondary capabilities — mentioned honestly, not sold as headline services. */
+const ALSO_CAPABLE = [
+  "Internal tools & admin dashboards",
+  "Payment & WhatsApp integrations",
+  "Database design & migration",
+  "Ongoing maintenance & support",
+  "Technical consulting",
+  "SEO fundamentals & accessibility",
+];
 
 function iconFor(key: string): LucideIcon {
   return ICONS[(key ?? "").toLowerCase()] ?? Code2;
@@ -79,7 +89,7 @@ export function Services({ services }: { services: ServiceItem[] }) {
         <Reveal>
           <SectionHeader
             eyebrow="What We Do"
-            title="What We Do"
+            title="Focused Services, Built Properly"
             subtitle="Four focused areas of work. We take on a small number of projects at a time and build them properly — starting with your idea, whatever stage it's at."
           />
         </Reveal>
@@ -117,6 +127,26 @@ export function Services({ services }: { services: ServiceItem[] }) {
             );
           })}
         </div>
+
+        <Reveal delay={120}>
+          <div className="theme-fade mt-6 rounded-2xl border border-line bg-canvas p-6 sm:p-7">
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">Also within reach</p>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
+              Beyond our four focus areas, we regularly help with the practical work around a build. If your project
+              needs something here, ask — we&apos;ll be straight about whether we can deliver it well.
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {ALSO_CAPABLE.map((cap) => (
+                <li
+                  key={cap}
+                  className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] font-medium text-ink"
+                >
+                  {cap}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

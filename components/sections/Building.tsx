@@ -7,6 +7,21 @@ import type { CaseStudyItem } from "@/lib/site-data";
 /** One illustrative mockup per card, in display order (entries are editable in /admin). */
 const BUILDING_VISUALS = [CrmDashboardMockup, ShowroomMockup, OpsConsoleMockup];
 
+/** GitHub / live demo link — labels follow the URL host so we never mislabel. */
+function projectLink(url: string | null): { href: string; label: string } | null {
+  if (!url) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+  const host = parsed.hostname.toLowerCase();
+  const label = host === "github.com" || host.endsWith(".github.com") || host.endsWith(".github.io") ? "View on GitHub" : "Live demo";
+  return { href: parsed.href, label };
+}
+
 /** Only recognised status labels render on the pill; anything else (e.g. a
  *  legacy numeric metric left in an old DB row) falls back to "Concept". */
 const STATUS_LABELS: Record<string, string> = {
@@ -61,6 +76,7 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
             {cases.map((c, i) => {
               const Visual = BUILDING_VISUALS[i % BUILDING_VISUALS.length];
               const status = statusLabel(c.metric);
+              const link = projectLink(c.projectUrl);
               return (
                 <Reveal key={c.id} delay={i * 110}>
                   <article className="theme-fade group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl">
@@ -114,6 +130,17 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
                           </dd>
                         </div>
                       </dl>
+                      {link && (
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-accent"
+                          aria-label={`${c.title}: ${link.label}`}
+                        >
+                          {link.label} <ArrowUpRight className="h-4 w-4" />
+                        </a>
+                      )}
                     </div>
                   </article>
                 </Reveal>

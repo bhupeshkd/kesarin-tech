@@ -3,9 +3,9 @@ import { createAnonClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { SITE as CONTENT_SITE } from "@/lib/site";
 
 const HERO_COPY = {
-  badge: "EMERGING TECHNOLOGY COMPANY",
+  badge: "FOUNDER-LED TECHNOLOGY STARTUP",
   subheadline:
-    "Kesarin Tech is an emerging technology company building modern software, AI-powered solutions, and intelligent automation to help businesses move forward.",
+    "Kesarin Tech is a founder-led technology startup focused on software engineering, AI solutions, and business automation. We help growing businesses turn ideas into practical, dependable technology — starting small, proving value, and growing from there.",
 } as const;
 import type {
   CaseStudyRow,
@@ -45,11 +45,11 @@ export interface SiteSettings {
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   heroBadge: HERO_COPY.badge,
-  headline: "Turning Ideas Into Intelligent Technology.",
-  headlineAccent: "Intelligent Technology",
+  headline: "Technology Built With Purpose.",
+  headlineAccent: "Built With Purpose",
   subheadline: HERO_COPY.subheadline,
-  primaryCtaLabel: "Explore What We Build",
-  primaryCtaHref: "#services",
+  primaryCtaLabel: "Start a Project",
+  primaryCtaHref: "#contact",
   secondaryCtaLabel: "Start a Conversation",
   secondaryCtaHref: "#contact",
   contactEmail: CONTENT_SITE.email,
@@ -121,6 +121,17 @@ export interface ServiceItem {
 
 export const DEFAULT_SERVICES: ServiceItem[] = [
   {
+    id: "default-ai-automation",
+    title: "AI & Workflow Automation",
+    description:
+      "Practical AI assistants, LLM-powered features and workflow automation that handle repetitive work and respond to customers reliably — with human oversight where it matters.",
+    icon: "bot",
+    span: "normal",
+    tags: ["AI Assistants", "LLM-Powered Features", "Workflow Automation", "Business Processes"],
+    visual: "agents",
+    isActive: true,
+  },
+  {
     id: "default-custom-software",
     title: "Custom Software Development",
     description:
@@ -132,35 +143,24 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     isActive: true,
   },
   {
-    id: "default-ai-automation",
-    title: "AI & Intelligent Automation",
-    description:
-      "AI agents, LLM-powered applications and workflow automation that handle repetitive work and respond to customers reliably, with human oversight where it matters.",
-    icon: "bot",
-    span: "normal",
-    tags: ["AI Agents", "LLM-Powered Applications", "Workflow Automation", "Intelligent Business Processes"],
-    visual: "agents",
-    isActive: true,
-  },
-  {
-    id: "default-web-development",
-    title: "Web Development",
+    id: "default-web-applications",
+    title: "Web Applications",
     description:
       "Modern business websites and web applications with responsive, accessible interfaces — built for speed, clarity and easy updating.",
     icon: "globe",
     span: "normal",
-    tags: ["Business Websites", "Web Applications", "Responsive Interfaces", "Website Integrations"],
+    tags: ["Business Websites", "Web Applications", "Responsive Interfaces", "CMS & Easy Updates"],
     visual: null,
     isActive: true,
   },
   {
-    id: "default-business-solutions",
-    title: "Business Technology Solutions",
+    id: "default-business-integrations",
+    title: "Business Integrations",
     description:
-      "Practical technology to connect and improve how a business runs — CRM solutions, process automation, third-party integrations and sensible digital transformation.",
+      "Connecting the tools you already use — CRM, messaging, payments and third-party APIs — so information flows cleanly instead of being re-typed by hand.",
     icon: "database",
     span: "normal",
-    tags: ["CRM Solutions", "Process Automation", "Third-Party Integrations", "Digital Transformation"],
+    tags: ["CRM Integrations", "API Integrations", "Webhooks", "Third-Party Services"],
     visual: "infra",
     isActive: true,
   },
@@ -247,6 +247,8 @@ export interface CaseStudyItem {
   outcome: string;
   metric: string;
   metricLabel: string;
+  /** GitHub repo or live demo URL when one genuinely exists; otherwise null. */
+  projectUrl: string | null;
 }
 
 /**
@@ -267,6 +269,7 @@ export const DEFAULT_CASE_STUDIES: CaseStudyItem[] = [
       "A working example of the quality of engineering we bring to client projects: fast, accessible, and easy to maintain.",
     metric: "Internal Project",
     metricLabel: "",
+    projectUrl: "https://github.com/bhupeshkd/kesarin-tech",
   },
   {
     id: "default-build-2",
@@ -280,6 +283,7 @@ export const DEFAULT_CASE_STUDIES: CaseStudyItem[] = [
       "An exploration of how AI assistants can handle routine questions responsibly, while keeping humans in control where it matters.",
     metric: "Prototype",
     metricLabel: "",
+    projectUrl: null,
   },
   {
     id: "default-build-3",
@@ -292,6 +296,7 @@ export const DEFAULT_CASE_STUDIES: CaseStudyItem[] = [
     outcome: "Practical experiments in removing manual busywork, done step by step with human oversight.",
     metric: "Experiment",
     metricLabel: "",
+    projectUrl: null,
   },
 ];
 
@@ -315,6 +320,7 @@ export async function getCaseStudies(): Promise<CaseStudyItem[]> {
       outcome: r.outcome,
       metric: r.metric ?? "",
       metricLabel: r.metric_label ?? "",
+      projectUrl: r.project_url ?? null,
     }));
   } catch {
     return DEFAULT_CASE_STUDIES;

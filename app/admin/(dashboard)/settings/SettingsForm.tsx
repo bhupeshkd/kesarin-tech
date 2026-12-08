@@ -37,7 +37,7 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
           <AdminField
             label="Headline (H1)"
             htmlFor="f-headline"
-            hint="Full homepage headline. Example: Turning Ideas Into Intelligent Technology."
+            hint="Full homepage headline. Example: Technology Built With Purpose."
           >
             <textarea
               id="f-headline"

@@ -93,7 +93,7 @@ export function Contact({ settings }: { settings: SiteSettings }) {
     `${inputBase} ${errors[key] && touched[key] ? "border-red-500/70" : "border-line"}`;
 
   return (
-    <section id="contact" className="py-24 sm:py-28">
+    <section id="contact" className="section-divider py-24 sm:py-28">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr]">
         {/* Left: direct contact */}
         <div>
@@ -102,7 +102,7 @@ export function Contact({ settings }: { settings: SiteSettings }) {
             Project Discovery
           </p>
           <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Have an Idea? Let&apos;s Explore It Together.
+            Have an Idea? Let&apos;s Build It Together.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
             Tell us what you&apos;re trying to build or solve. We&apos;ll reply personally, talk through scope and

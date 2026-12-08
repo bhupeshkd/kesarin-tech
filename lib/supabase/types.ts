@@ -53,6 +53,8 @@ export interface CaseStudyRow {
   outcome: string;
   metric: string | null;
   metric_label: string | null;
+  /** Optional public link (GitHub repo or live demo). Null when none exists. */
+  project_url: string | null;
   sort_order: number;
   is_published: boolean;
 }

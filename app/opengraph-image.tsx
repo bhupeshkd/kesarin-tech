@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Kesarin Tech | Software Development, AI & Automation";
+export const alt = "Kesarin Tech | Technology Built With Purpose";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 // Fully static (build-time rendered) — also required for `output: "export"`.
@@ -83,13 +83,13 @@ export default function OpengraphImage() {
               fontWeight: 700,
             }}
           >
-            EMERGING TECHNOLOGY COMPANY
+            FOUNDER-LED TECHNOLOGY STARTUP
           </div>
           <div style={{ marginTop: 20, fontSize: 60, fontWeight: 800, lineHeight: 1.08, display: "flex", flexWrap: "wrap" }}>
-            Turning Ideas Into Intelligent Technology.
+            Technology Built With Purpose.
           </div>
           <div style={{ marginTop: 28, fontSize: 24, color: "#94a3b8", lineHeight: 1.4 }}>
-            Custom software · AI automation · Modern websites
+            Custom software · Web applications · AI &amp; workflow automation
           </div>
         </div>
       </div>

@@ -275,6 +275,18 @@ export async function reorderProcessSteps(formData: FormData): Promise<void> {
 // Case studies
 // ---------------------------------------------------------------------------
 
+/** Optional project link: only http(s) URLs are stored publicly. */
+function projectUrl(formData: FormData): string | null {
+  const raw = String(formData.get("project_url") ?? "").trim().slice(0, 500);
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function caseStudyPayload(formData: FormData) {
   return {
     title: String(formData.get("title") ?? "").trim().slice(0, 200),
@@ -284,6 +296,7 @@ function caseStudyPayload(formData: FormData) {
     outcome: String(formData.get("outcome") ?? "").trim().slice(0, 1500),
     metric: String(formData.get("metric") ?? "").trim().slice(0, 40),
     metric_label: String(formData.get("metric_label") ?? "").trim().slice(0, 80),
+    project_url: projectUrl(formData),
     sort_order: intField(formData, "sort_order", 0),
     is_published: formData.get("is_published") === "on",
   };

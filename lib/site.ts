@@ -27,10 +27,10 @@ export const NAV_LINKS = [
 
 /** Project-type options in the inquiry form (stored in leads.service_needed). */
 export const SERVICE_OPTIONS = [
+  "AI & Workflow Automation",
   "Custom Software Development",
-  "AI & Intelligent Automation",
-  "Web Development",
-  "Business Technology Solution",
+  "Web Applications",
+  "Business Integrations",
   "Something Else / Not Sure Yet",
 ] as const;
 
@@ -43,7 +43,7 @@ export const ASSISTANT_PROMPTS = [
   {
     chip: "What services do you offer?",
     answer:
-      "We focus on four areas: custom software (business applications, dashboards, APIs), AI and intelligent automation, web development, and business technology solutions like CRM and integrations. Tell me what you're trying to achieve and I'll point you to the right place — or start a conversation in the inquiry form below.",
+      "We focus on four areas: AI & workflow automation, custom software development, web applications, and business integrations. Tell me what you're trying to achieve and I'll point you to the right place — or start a conversation in the inquiry form below.",
   },
   {
     chip: "How does working with you work?",

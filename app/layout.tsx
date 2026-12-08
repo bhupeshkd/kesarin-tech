@@ -16,9 +16,9 @@ export const metadata: Metadata = {
         ? "/kesarin-tech/favicon.svg"
         : "/favicon.svg",
   },
-  title: "Kesarin Tech | Software Development, AI & Automation",
+  title: "Kesarin Tech | Technology Built With Purpose",
   description:
-    "Kesarin Tech builds modern software, AI-powered solutions, and intelligent automation to help businesses turn ideas into practical digital solutions.",
+    "Kesarin Tech is a founder-led technology startup building custom software, web applications, and practical AI & workflow automation for growing businesses.",
   keywords: [
     "custom software development",
     "AI automation",
@@ -31,18 +31,18 @@ export const metadata: Metadata = {
     "India",
   ],
   openGraph: {
-    title: "Kesarin Tech | Software Development, AI & Automation",
+    title: "Kesarin Tech | Technology Built With Purpose",
     description:
-      "Kesarin Tech builds modern software, AI-powered solutions, and intelligent automation to help businesses turn ideas into practical digital solutions.",
+      "Kesarin Tech is a founder-led technology startup building custom software, web applications, and practical AI & workflow automation for growing businesses.",
     type: "website",
     siteName: "Kesarin Tech",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kesarin Tech | Software Development, AI & Automation",
+    title: "Kesarin Tech | Technology Built With Purpose",
     description:
-      "Kesarin Tech builds modern software, AI-powered solutions, and intelligent automation to help businesses turn ideas into practical digital solutions.",
+      "Kesarin Tech is a founder-led technology startup building custom software, web applications, and practical AI & workflow automation for growing businesses.",
   },
   robots: { index: true, follow: true },
 };

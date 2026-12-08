@@ -70,7 +70,10 @@ create table if not exists public.process_steps (
 );
 
 -- ----------------------------------------------------------------------------
--- 4. case_studies — featured architectures
+-- 4. case_studies — "What We're Building" internal projects (not client work).
+--    `metric` carries a status label (Internal Project / Prototype /
+--    Experiment / Concept), never a performance figure. `project_url` is an
+--    optional GitHub/demo link — null until a real one exists.
 -- ----------------------------------------------------------------------------
 create table if not exists public.case_studies (
   id              uuid primary key default gen_random_uuid(),
@@ -81,10 +84,15 @@ create table if not exists public.case_studies (
   outcome         text not null default '',
   metric          text not null default '',
   metric_label    text not null default '',
+  project_url     text,
   sort_order      integer not null default 0,
   is_published    boolean not null default true,
   created_at      timestamptz not null default now()
 );
+
+-- Safe for existing projects created before project_url existed.
+alter table public.case_studies
+  add column if not exists project_url text;
 
 -- ----------------------------------------------------------------------------
 -- 5. tech_stack — technology badges
@@ -205,11 +213,11 @@ insert into public.site_settings (
   auto_rotate_speed, show_hud_badges
 ) values (
   1,
-  'EMERGING TECHNOLOGY COMPANY',
-  'Turning Ideas Into Intelligent Technology.',
-  'Intelligent Technology',
-  'Kesarin Tech is an emerging technology company building modern software, AI-powered solutions, and intelligent automation to help businesses move forward.',
-  'Explore What We Build', '#services',
+  'FOUNDER-LED TECHNOLOGY STARTUP',
+  'Technology Built With Purpose.',
+  'Built With Purpose',
+  'Kesarin Tech is a founder-led technology startup focused on software engineering, AI solutions, and business automation. We help growing businesses turn ideas into practical, dependable technology — starting small, proving value, and growing from there.',
+  'Start a Project', '#contact',
   'Start a Conversation', '#contact',
   'hello@kesarintech.com',
   '',                                   -- set your WhatsApp digits here or in /admin
@@ -221,18 +229,18 @@ on conflict (id) do nothing;
 
 insert into public.services (title, description, span, icon, tags, visual, sort_order, is_active)
 select * from (values
+  ('AI & Workflow Automation',
+   'Practical AI assistants, LLM-powered features and workflow automation that handle repetitive work and respond to customers reliably — with human oversight where it matters.',
+   'normal', 'bot', array['AI Assistants','LLM-Powered Features','Workflow Automation','Business Processes'], 'agents', 1, true),
   ('Custom Software Development',
    'Tailored business applications, internal tools and dashboards, backend systems and APIs — designed around how your organisation actually works.',
-   'normal', 'code', array['Business Applications','Custom Dashboards','Backend Systems','API Development'], null, 1, true),
-  ('AI & Intelligent Automation',
-   'AI agents, LLM-powered applications and workflow automation that handle repetitive work and respond to customers reliably, with human oversight where it matters.',
-   'normal', 'bot', array['AI Agents','LLM-Powered Applications','Workflow Automation','Intelligent Processes'], 'agents', 2, true),
-  ('Web Development',
+   'normal', 'code', array['Business Applications','Custom Dashboards','Backend Systems','API Development'], null, 2, true),
+  ('Web Applications',
    'Modern business websites and web applications with responsive, accessible interfaces — built for speed, clarity and easy updating.',
-   'normal', 'globe', array['Business Websites','Web Applications','Responsive Interfaces','Website Integrations'], null, 3, true),
-  ('Business Technology Solutions',
-   'Practical technology to connect and improve how a business runs — CRM solutions, process automation, third-party integrations and sensible digital transformation.',
-   'normal', 'database', array['CRM Solutions','Process Automation','Third-Party Integrations','Digital Transformation'], 'infra', 4, true)
+   'normal', 'globe', array['Business Websites','Web Applications','Responsive Interfaces','CMS & Easy Updates'], null, 3, true),
+  ('Business Integrations',
+   'Connecting the tools you already use — CRM, messaging, payments and third-party APIs — so information flows cleanly instead of being re-typed by hand.',
+   'normal', 'database', array['CRM Integrations','API Integrations','Webhooks','Third-Party Services'], 'infra', 4, true)
 ) as v(title, description, span, icon, tags, visual, sort_order, is_active)
 where not exists (select 1 from public.services s where s.title = v.title);
 
@@ -251,27 +259,27 @@ select * from (values
 ) as v(step_number, title, description, sort_order)
 where not exists (select 1 from public.process_steps p where p.title = v.title);
 
-insert into public.case_studies (title, tags, problem, architecture, outcome, metric, metric_label, sort_order, is_published)
+insert into public.case_studies (title, tags, problem, architecture, outcome, metric, metric_label, project_url, sort_order, is_published)
 select * from (values
   ('Kesarin Tech Website & Admin Dashboard',
    array['Next.js','Supabase','TypeScript'],
    'A new technology company needs a credible online presence and a simple way to receive and manage project inquiries.',
    'This website, with a Supabase-backed admin dashboard for managing content and a private inbox for project inquiries — designed and built in-house.',
    'A working example of the quality of engineering we bring to client projects: fast, accessible, and easy to maintain.',
-   'Internal Project', '', 1, true),
+   'Internal Project', '', 'https://github.com/bhupeshkd/kesarin-tech', 1, true),
   ('AI-Powered Business Assistant',
    array['LLM Workflows','Conversational AI'],
    'Small teams spend hours answering the same questions from customers and visitors, and important enquiries can be missed.',
    'A conversational assistant prototype that answers common questions from approved information and guides visitors to a project inquiry when a human conversation is needed. You can try the assistant on this page.',
    'An exploration of how AI assistants can handle routine questions responsibly, while keeping humans in control where it matters.',
-   'Prototype', '', 2, true),
+   'Prototype', '', null, 2, true),
   ('Workflow Automation Experiments',
    array['Python','APIs','Webhooks'],
    'Repetitive follow-ups, status updates and data entry across disconnected tools quietly consume teams'' time.',
    'Small internal experiments connecting tools with APIs and webhooks — capturing information, routing it to the right place, and notifying people automatically.',
    'Practical experiments in removing manual busywork, done step by step with human oversight.',
-   'Experiment', '', 3, true)
-) as v(title, tags, problem, architecture, outcome, metric, metric_label, sort_order, is_published)
+   'Experiment', '', null, 3, true)
+) as v(title, tags, problem, architecture, outcome, metric, metric_label, project_url, sort_order, is_published)
 where not exists (select 1 from public.case_studies c where c.title = v.title);
 
 insert into public.tech_stack (name, category, sort_order, is_visible)

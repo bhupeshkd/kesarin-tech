@@ -160,6 +160,21 @@ export function CaseStudyCard({
                 />
               </AdminField>
             </div>
+            <AdminField
+              label="Project Link (optional)"
+              htmlFor={`case-project-url-${uid}`}
+              hint="GitHub repo or live demo URL. Leave empty if there is no public link yet — never invent one."
+            >
+              <input
+                id={`case-project-url-${uid}`}
+                name="project_url"
+                type="url"
+                inputMode="url"
+                placeholder="https://github.com/… or https://…"
+                defaultValue={caseStudy?.project_url ?? ""}
+                className={adminInputClasses}
+              />
+            </AdminField>
             <CheckboxRow
               id={`case-published-${uid}`}
               name="is_published"

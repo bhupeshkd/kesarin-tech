@@ -77,6 +77,26 @@ section[id] {
   scroll-margin-top: 84px;
 }
 
+/* Consistent, quiet section transitions: a single hairline + gentle fade.
+   Border utilities on a section win over this; nothing here is decorative noise. */
+.section-divider {
+  border-top: 1px solid var(--line);
+  animation: section-fade 0.9s ease both;
+}
+@keyframes section-fade {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-divider {
+    animation: none;
+  }
+}
+
 ::selection {
   background: var(--accent);
   color: #fff;

@@ -4,9 +4,10 @@
 --
 --   * Rewrites hero/brand strings in site_settings (clears old-brand text
 --     and the old Gmail if present; keeps a deliberately-set email).
---   * Renames services, replaces process with 5 steps, replaces tech stack
---     with grouped ecosystem entries, replaces case studies with labelled
---     internal projects/prototypes/experiments.
+--   * Renames services to the four focus areas, replaces process with
+--     5 steps, replaces tech stack with grouped ecosystem entries, replaces
+--     "What We're Building" with labelled internal projects/prototypes/
+--     experiments, and adds the optional project_url column.
 --
 -- WARNING: process_steps, tech_stack, case_studies demo content is replaced
 -- wholesale. AFTER running: trigger a fresh GitHub Pages deploy (push or
@@ -17,12 +18,12 @@ begin;
 
 -- 1. Hero & brand settings ---------------------------------------------------
 update public.site_settings
-set hero_badge          = 'EMERGING TECHNOLOGY COMPANY',
-    headline            = 'Turning Ideas Into Intelligent Technology.',
-    headline_accent     = 'Intelligent Technology',
-    subheadline         = 'Kesarin Tech is an emerging technology company building modern software, AI-powered solutions, and intelligent automation to help businesses move forward.',
-    primary_cta_label   = 'Explore What We Build',
-    primary_cta_href    = '#services',
+set hero_badge          = 'FOUNDER-LED TECHNOLOGY STARTUP',
+    headline            = 'Technology Built With Purpose.',
+    headline_accent     = 'Built With Purpose',
+    subheadline         = 'Kesarin Tech is a founder-led technology startup focused on software engineering, AI solutions, and business automation. We help growing businesses turn ideas into practical, dependable technology — starting small, proving value, and growing from there.',
+    primary_cta_label   = 'Start a Project',
+    primary_cta_href    = '#contact',
     secondary_cta_label = 'Start a Conversation',
     secondary_cta_href  = '#contact',
     contact_email       = case
@@ -36,56 +37,58 @@ set hero_badge          = 'EMERGING TECHNOLOGY COMPANY',
     updated_at          = now()
 where id = 1;
 
--- 2. Services — rename existing rows ----------------------------------------
+-- 2. Services — rename existing rows to the four focus areas ------------------
+-- (`where title in (...)` covers both the pre-redesign names and the previous
+--  redesign names, whether or not any earlier update was ever run.)
+update public.services
+set title = 'AI & Workflow Automation',
+    description = 'Practical AI assistants, LLM-powered features and workflow automation that handle repetitive work and respond to customers reliably — with human oversight where it matters.',
+    icon = 'bot', visual = 'agents', span = 'normal',
+    tags = array['AI Assistants','LLM-Powered Features','Workflow Automation','Business Processes']
+where title in ('AI & Intelligent Automation', 'AI Agents & Workflow Automation');
+
 update public.services
 set title = 'Custom Software Development',
     description = 'Tailored business applications, internal tools and dashboards, backend systems and APIs — designed around how your organisation actually works.',
     icon = 'code', visual = null, span = 'normal',
     tags = array['Business Applications','Custom Dashboards','Backend Systems','API Development']
-where title = 'Full-Stack Web & SaaS Engineering';
+where title in ('Custom Software Development', 'Full-Stack Web & SaaS Engineering');
 
 update public.services
-set title = 'AI & Intelligent Automation',
-    description = 'AI agents, LLM-powered applications and workflow automation that handle repetitive work and respond to customers reliably, with human oversight where it matters.',
-    icon = 'bot', visual = 'agents', span = 'normal',
-    tags = array['AI Agents','LLM-Powered Applications','Workflow Automation','Intelligent Processes']
-where title = 'AI Agents & Workflow Automation';
-
-update public.services
-set title = 'Web Development',
+set title = 'Web Applications',
     description = 'Modern business websites and web applications with responsive, accessible interfaces — built for speed, clarity and easy updating.',
     icon = 'globe', visual = null, span = 'normal',
-    tags = array['Business Websites','Web Applications','Responsive Interfaces','Website Integrations']
-where title = 'High-Converting Business Websites';
+    tags = array['Business Websites','Web Applications','Responsive Interfaces','CMS & Easy Updates']
+where title in ('Web Development', 'High-Converting Business Websites');
 
 update public.services
-set title = 'Business Technology Solutions',
-    description = 'Practical technology to connect and improve how a business runs — CRM solutions, process automation, third-party integrations and sensible digital transformation.',
+set title = 'Business Integrations',
+    description = 'Connecting the tools you already use — CRM, messaging, payments and third-party APIs — so information flows cleanly instead of being re-typed by hand.',
     icon = 'database', visual = 'infra', span = 'normal',
-    tags = array['CRM Solutions','Process Automation','Third-Party Integrations','Digital Transformation']
-where title = 'Cloud, Databases & System Integrations';
+    tags = array['CRM Integrations','API Integrations','Webhooks','Third-Party Services']
+where title in ('Business Technology Solutions', 'Cloud, Databases & System Integrations');
 -- Insert any missing service rows
 insert into public.services (title, description, span, icon, tags, visual, sort_order, is_active)
 select * from (values
+  ('AI & Workflow Automation',
+   'Practical AI assistants, LLM-powered features and workflow automation that handle repetitive work and respond to customers reliably — with human oversight where it matters.',
+   'normal', 'bot', array['AI Assistants','LLM-Powered Features','Workflow Automation','Business Processes'], 'agents', 1, true),
   ('Custom Software Development',
    'Tailored business applications, internal tools and dashboards, backend systems and APIs — designed around how your organisation actually works.',
-   'normal', 'code', array['Business Applications','Custom Dashboards','Backend Systems','API Development'], null, 1, true),
-  ('AI & Intelligent Automation',
-   'AI agents, LLM-powered applications and workflow automation that handle repetitive work and respond to customers reliably, with human oversight where it matters.',
-   'normal', 'bot', array['AI Agents','LLM-Powered Applications','Workflow Automation','Intelligent Processes'], 'agents', 2, true),
-  ('Web Development',
+   'normal', 'code', array['Business Applications','Custom Dashboards','Backend Systems','API Development'], null, 2, true),
+  ('Web Applications',
    'Modern business websites and web applications with responsive, accessible interfaces — built for speed, clarity and easy updating.',
-   'normal', 'globe', array['Business Websites','Web Applications','Responsive Interfaces','Website Integrations'], null, 3, true),
-  ('Business Technology Solutions',
-   'Practical technology to connect and improve how a business runs — CRM solutions, process automation, third-party integrations and sensible digital transformation.',
-   'normal', 'database', array['CRM Solutions','Process Automation','Third-Party Integrations','Digital Transformation'], 'infra', 4, true)
+   'normal', 'globe', array['Business Websites','Web Applications','Responsive Interfaces','CMS & Easy Updates'], null, 3, true),
+  ('Business Integrations',
+   'Connecting the tools you already use — CRM, messaging, payments and third-party APIs — so information flows cleanly instead of being re-typed by hand.',
+   'normal', 'database', array['CRM Integrations','API Integrations','Webhooks','Third-Party Services'], 'infra', 4, true)
 ) as v(title, description, span, icon, tags, visual, sort_order, is_active)
 where not exists (select 1 from public.services s where s.title = v.title);
 
-update public.services set sort_order = 1, is_active = true where title = 'Custom Software Development';
-update public.services set sort_order = 2, is_active = true where title = 'AI & Intelligent Automation';
-update public.services set sort_order = 3, is_active = true where title = 'Web Development';
-update public.services set sort_order = 4, is_active = true where title = 'Business Technology Solutions';
+update public.services set sort_order = 1, is_active = true where title = 'AI & Workflow Automation';
+update public.services set sort_order = 2, is_active = true where title = 'Custom Software Development';
+update public.services set sort_order = 3, is_active = true where title = 'Web Applications';
+update public.services set sort_order = 4, is_active = true where title = 'Business Integrations';
 
 -- 3. Process — replace with 5-step "How We Work" ----------------------------
 delete from public.process_steps;
@@ -129,26 +132,30 @@ insert into public.tech_stack (name, category, sort_order, is_visible) values
   ('API Integrations',    'AI & Automation', 16, true);
 
 -- 5. What We're Building — internal projects (metric = status label) -------
+-- Optional GitHub/demo link per project; null until a real one exists.
+alter table public.case_studies
+  add column if not exists project_url text;
+
 delete from public.case_studies;
 
-insert into public.case_studies (title, tags, problem, architecture, outcome, metric, metric_label, sort_order, is_published) values
+insert into public.case_studies (title, tags, problem, architecture, outcome, metric, metric_label, project_url, sort_order, is_published) values
   ('Kesarin Tech Website & Admin Dashboard',
    array['Next.js','Supabase','TypeScript'],
    'A new technology company needs a credible online presence and a simple way to receive and manage project inquiries.',
    'This website, with a Supabase-backed admin dashboard for managing content and a private inbox for project inquiries — designed and built in-house.',
    'A working example of the quality of engineering we bring to client projects: fast, accessible, and easy to maintain.',
-   'Internal Project', '', 1, true),
+   'Internal Project', '', 'https://github.com/bhupeshkd/kesarin-tech', 1, true),
   ('AI-Powered Business Assistant',
    array['LLM Workflows','Conversational AI'],
    'Small teams spend hours answering the same questions from customers and visitors, and important enquiries can be missed.',
    'A conversational assistant prototype that answers common questions from approved information and guides visitors to a project inquiry when a human conversation is needed. You can try the assistant on this page.',
    'An exploration of how AI assistants can handle routine questions responsibly, while keeping humans in control where it matters.',
-   'Prototype', '', 2, true),
+   'Prototype', '', null, 2, true),
   ('Workflow Automation Experiments',
    array['Python','APIs','Webhooks'],
    'Repetitive follow-ups, status updates and data entry across disconnected tools quietly consume teams'' time.',
    'Small internal experiments connecting tools with APIs and webhooks — capturing information, routing it to the right place, and notifying people automatically.',
    'Practical experiments in removing manual busywork, done step by step with human oversight.',
-   'Experiment', '', 3, true);
+   'Experiment', '', null, 3, true);
 
 commit;

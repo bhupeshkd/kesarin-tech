@@ -23,10 +23,10 @@ const FALLBACK_SETTINGS: SiteSettings = {
 };
 
 const SERVICE_LINKS = [
+  "AI & Workflow Automation",
   "Custom Software Development",
-  "AI & Intelligent Automation",
-  "Web Development",
-  "Business Technology Solutions",
+  "Web Applications",
+  "Business Integrations",
 ];
 
 export function Footer({ settings = FALLBACK_SETTINGS }: { settings?: SiteSettings }) {
@@ -36,8 +36,8 @@ export function Footer({ settings = FALLBACK_SETTINGS }: { settings?: SiteSettin
         <div>
           <Logo />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted">
-            An emerging technology company building modern software, AI-powered solutions and intelligent automation
-            to help businesses move forward.
+            A founder-led technology startup building custom software, web applications and practical AI automation —
+            with purpose, and in the open.
           </p>
           <ul className="mt-5 space-y-2 text-sm text-muted">
             <li className="flex items-center gap-2">
@@ -96,9 +96,9 @@ export function Footer({ settings = FALLBACK_SETTINGS }: { settings?: SiteSettin
       </div>
 
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs text-muted sm:flex-row sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-6 text-center text-xs text-muted sm:flex-row sm:px-8 sm:text-left">
           <p>{settings.footerCopyright}</p>
-          <p className="font-mono">Based in India · Working remotely, worldwide</p>
+          <p className="text-muted/80">India · Working remotely, worldwide</p>
         </div>
       </div>
     </footer>

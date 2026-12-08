@@ -16,7 +16,7 @@ export function TechStack({ items }: { items: TechStackItem[] }) {
   const ordered = [...GROUP_ORDER.filter((g) => groups.has(g)), ...[...groups.keys()].filter((g) => !GROUP_ORDER.includes(g))];
 
   return (
-    <section id="stack" className="py-24 sm:py-28">
+    <section id="stack" className="section-divider py-24 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <SectionHeader

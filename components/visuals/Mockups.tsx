@@ -45,8 +45,8 @@ export function CrmDashboardMockup() {
           {/* KPIs */}
           <div className="grid grid-cols-3 gap-1.5">
             {[
-              { k: "Intakes", v: "128" },
-              { k: "Auto follow-ups", v: "412" },
+              { k: "New inquiries", v: "Inbox" },
+              { k: "Follow-ups", v: "Auto-draft" },
               { k: "Status tracking", v: "Live", hot: true },
             ].map((t) => (
               <div key={t.k} className="rounded-md border border-line bg-surface px-2 py-1.5">
@@ -81,7 +81,7 @@ export function CrmDashboardMockup() {
                 </div>
               ))}
               <div className="mt-auto flex items-center gap-1 rounded bg-accent-soft px-1.5 py-1 text-[7px] font-semibold text-accent">
-                <Sparkles className="h-2.5 w-2.5" /> AI coach drafted 3 replies
+                <Sparkles className="h-2.5 w-2.5" /> AI drafts replies for review
               </div>
             </div>
           </div>
@@ -208,8 +208,8 @@ export function OpsConsoleMockup() {
         ))}
 
         <div className="absolute bottom-2 left-2 rounded border border-line bg-canvas/90 px-1.5 py-1 font-mono text-[7px] leading-tight text-muted">
-          <p><span className="text-emerald-500">●</span> 3 agents online</p>
-          <p>queue: 0</p>
+          <p><span className="text-emerald-500">●</span> agents connected</p>
+          <p>example workflow</p>
         </div>
       </div>
     </div>
@@ -277,12 +277,15 @@ function ScoreRing({ value, label }: { value: number; label: string }) {
 export function BrowserScoreVisual() {
   return (
     <div className="mt-6 overflow-hidden rounded-xl border border-line bg-surface" aria-hidden="true">
-      <WindowChrome label="yourbrand.com" />
+      <WindowChrome label="yourbrand.com — example targets" />
       <div className="flex items-center justify-around px-2 py-3">
-        <ScoreRing value={99} label="Performance" />
-        <ScoreRing value={100} label="SEO" />
-        <ScoreRing value={98} label="Accessibility" />
+        <ScoreRing value={90} label="Performance" />
+        <ScoreRing value={95} label="SEO" />
+        <ScoreRing value={95} label="Accessibility" />
       </div>
+      <p className="border-t border-line px-3 py-1.5 text-center font-mono text-[8px] text-muted">
+        Illustrative targets — not measured results
+      </p>
     </div>
   );
 }

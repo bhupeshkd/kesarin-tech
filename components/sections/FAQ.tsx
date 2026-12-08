@@ -6,7 +6,7 @@ import { toJsonLd } from "@/lib/json-ld";
 export const FAQS = [
   {
     q: "What services does Kesarin Tech offer?",
-    a: "We focus on four areas: custom software development (business applications, dashboards, backend systems and APIs), AI and intelligent automation (AI agents, LLM-powered applications and workflow automation), web development (business websites and web applications), and business technology solutions (CRM, process automation, integrations and digital transformation). The best way to know if we can help is to describe what you need — we'll be straight with you.",
+    a: "We focus on four areas: AI & workflow automation (practical AI assistants, LLM-powered features and workflow automation), custom software development (business applications, dashboards, backend systems and APIs), web applications (business websites and modern web apps), and business integrations (connecting CRM, messaging, payments and third-party APIs). The best way to know if we can help is to describe what you need — we'll be straight with you.",
   },
   {
     q: "Can I bring my own software idea?",
@@ -30,7 +30,7 @@ export const FAQS = [
   },
   {
     q: "How can I start a project?",
-    a: "Use the project inquiry form below, email us, or message us on WhatsApp if configured. Tell us what you're trying to achieve in a few sentences — we'll reply, ask the right questions, and agree next steps with you. No obligation.",
+    a: "Use the project inquiry form below, email us, or message us on WhatsApp if configured. Tell us what you're trying to achieve in a few sentences — we'll reply, ask the right questions, and agree next steps with you. No obligation. That's the friendly way to start: Have an idea? Let's build it together.",
   },
 ];
 
@@ -46,7 +46,7 @@ export function FAQ() {
   };
 
   return (
-    <section id="faq" className="py-24 sm:py-28">
+    <section id="faq" className="section-divider py-24 sm:py-28">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <Reveal>
