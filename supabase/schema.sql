@@ -205,86 +205,93 @@ insert into public.site_settings (
   auto_rotate_speed, show_hud_badges
 ) values (
   1,
-  'ENGINEERING-FIRST SOFTWARE & AI STUDIO',
-  'Engineering Intelligent Software & AI Automations That Scale Your Business.',
-  'AI Automations',
-  'Kesarin Tech designs custom AI agents, automated CRM pipelines, and high-performance web applications built for speed, reliability, and measurable growth.',
-  'Start Your Project', '#contact',
-  'Explore Solutions', '#services',
+  'EMERGING TECHNOLOGY COMPANY',
+  'Turning Ideas Into Intelligent Technology.',
+  'Intelligent Technology',
+  'Kesarin Tech is an emerging technology company building modern software, AI-powered solutions, and intelligent automation to help businesses move forward.',
+  'Explore What We Build', '#services',
+  'Start a Conversation', '#contact',
   'hello@kesarintech.com',
   '',                                   -- set your WhatsApp digits here or in /admin
   'India / Global Remote',
   '© 2026 Kesarin Tech. All rights reserved.',
-  0.65, true
+  0.65, false
 )
 on conflict (id) do nothing;
 
 insert into public.services (title, description, span, icon, tags, visual, sort_order, is_active)
 select * from (values
-  ('AI Agents & Workflow Automation',
-   'Custom LLM conversational agents, voice bots, GoHighLevel & CRM automation journeys, and automated lead-qualification pipelines that operate 24/7.',
-   'wide', 'bot', array['LLM Agents','Voice Bots','GoHighLevel','Lead Qualification'], 'agents', 1, true),
-  ('Full-Stack Web & SaaS Engineering',
-   'Scalable web applications, client portals, real-time dashboards, and REST/WebSocket APIs engineered with Next.js, Python, FastAPI, and Django.',
-   'normal', 'code', array['Next.js','FastAPI','Django'], null, 2, true),
-  ('High-Converting Business Websites',
-   'Fast, SEO-optimized B2B platforms, digital product showrooms, and custom sales funnels designed for clarity and conversion.',
-   'normal', 'globe', array['SEO','Showrooms','Funnels'], null, 3, true),
-  ('Cloud, Databases & System Integrations',
-   'Resilient relational database architecture (Supabase, PostgreSQL, MySQL), webhook orchestration, and seamless third-party API integrations.',
-   'wide', 'database', array['Supabase','PostgreSQL','MySQL','Webhooks'], 'infra', 4, true)
+  ('Custom Software Development',
+   'Tailored business applications, internal tools and dashboards, backend systems and APIs — designed around how your organisation actually works.',
+   'normal', 'code', array['Business Applications','Custom Dashboards','Backend Systems','API Development'], null, 1, true),
+  ('AI & Intelligent Automation',
+   'AI agents, LLM-powered applications and workflow automation that handle repetitive work and respond to customers reliably, with human oversight where it matters.',
+   'normal', 'bot', array['AI Agents','LLM-Powered Applications','Workflow Automation','Intelligent Processes'], 'agents', 2, true),
+  ('Web Development',
+   'Modern business websites and web applications with responsive, accessible interfaces — built for speed, clarity and easy updating.',
+   'normal', 'globe', array['Business Websites','Web Applications','Responsive Interfaces','Website Integrations'], null, 3, true),
+  ('Business Technology Solutions',
+   'Practical technology to connect and improve how a business runs — CRM solutions, process automation, third-party integrations and sensible digital transformation.',
+   'normal', 'database', array['CRM Solutions','Process Automation','Third-Party Integrations','Digital Transformation'], 'infra', 4, true)
 ) as v(title, description, span, icon, tags, visual, sort_order, is_active)
 where not exists (select 1 from public.services s where s.title = v.title);
 
 insert into public.process_steps (step_number, title, description, sort_order)
 select * from (values
-  (1, 'Discover & Audit',
-   'Map operational bottlenecks, define technical scope, and identify high-ROI automation opportunities.', 1),
-  (2, 'System Architecture',
-   'Design clean UI wireframes, database schemas, and integration blueprints before writing production code.', 2),
-  (3, 'Agile Build & AI Training',
-   'Develop full-stack modules and train custom AI workflows with rigorous testing and transparent milestone demos.', 3),
-  (4, 'Deploy & Scale',
-   'Launch on high-speed cloud infrastructure with analytics, documentation, and ongoing optimization.', 4)
+  (1, 'Discovery',
+   'We learn about your business, your goals and the problem you want to solve — and talk honestly about whether we are the right fit.', 1),
+  (2, 'Planning',
+   'We define the scope, choose a suitable architecture and agree a realistic roadmap before any development begins.', 2),
+  (3, 'Development',
+   'We build the solution in stages, with progress you can review — focused on clean, maintainable code.', 3),
+  (4, 'Testing',
+   'We validate functionality, usability and performance, and fix what testing reveals before launch.', 4),
+  (5, 'Launch & Support',
+   'We deploy the solution, hand over documentation, and provide the ongoing support agreed for your project.', 5)
 ) as v(step_number, title, description, sort_order)
 where not exists (select 1 from public.process_steps p where p.title = v.title);
 
 insert into public.case_studies (title, tags, problem, architecture, outcome, metric, metric_label, sort_order, is_published)
 select * from (values
-  ('AI Consultation & CRM Tracker',
-   array['Next.js','Supabase','AI Coach'],
-   'Clinics, coaches, and consultancies often juggle intake forms, status updates, and follow-ups across spreadsheets and inboxes, so leads slip through.',
-   'Automated patient/client intake, a real-time status tracking dashboard, and webhook-driven CRM follow-ups on Next.js and Supabase.',
-   'Designed to automate most repetitive admin work, with a 70% reduction in manual admin time as the target, while every client journey stays tracked in real time.',
-   '-70%', 'admin-time reduction goal', 1, true),
-  ('B2B Wholesale & Digital Showroom Platform',
-   array['Full-Stack Web','Lead Qualification Bot'],
-   'Wholesale inquiries that arrive outside business hours often go cold before a sales rep can reply.',
-   'Interactive catalog storefront paired with an automated inquiry-routing bot that captures and qualifies wholesale buyers.',
-   'Every buyer inquiry captured and qualified 24/7, then routed instantly to the right sales owner.',
-   '24/7', 'buyer qualification', 2, true),
-  ('Multi-Agent Operations Dashboard',
-   array['Python','FastAPI','LLM Workflows'],
-   'Growing teams end up with lead scoring, notifications, and reporting spread across disconnected tools with no single view.',
-   'Centralized control panel orchestrating automated lead scoring, email/WhatsApp notifications, and real-time analytics.',
-   'One live command center for scoring, outreach, and analytics, with no manual coordination overhead.',
-   '1', 'unified control panel', 3, true)
+  ('Kesarin Tech Website & Admin Dashboard',
+   array['Next.js','Supabase','TypeScript'],
+   'A new technology company needs a credible online presence and a simple way to receive and manage project inquiries.',
+   'This website, with a Supabase-backed admin dashboard for managing content and a private inbox for project inquiries — designed and built in-house.',
+   'A working example of the quality of engineering we bring to client projects: fast, accessible, and easy to maintain.',
+   'Internal Project', '', 1, true),
+  ('AI-Powered Business Assistant',
+   array['LLM Workflows','Conversational AI'],
+   'Small teams spend hours answering the same questions from customers and visitors, and important enquiries can be missed.',
+   'A conversational assistant prototype that answers common questions from approved information and guides visitors to a project inquiry when a human conversation is needed. You can try the assistant on this page.',
+   'An exploration of how AI assistants can handle routine questions responsibly, while keeping humans in control where it matters.',
+   'Prototype', '', 2, true),
+  ('Workflow Automation Experiments',
+   array['Python','APIs','Webhooks'],
+   'Repetitive follow-ups, status updates and data entry across disconnected tools quietly consume teams'' time.',
+   'Small internal experiments connecting tools with APIs and webhooks — capturing information, routing it to the right place, and notifying people automatically.',
+   'Practical experiments in removing manual busywork, done step by step with human oversight.',
+   'Experiment', '', 3, true)
 ) as v(title, tags, problem, architecture, outcome, metric, metric_label, sort_order, is_published)
 where not exists (select 1 from public.case_studies c where c.title = v.title);
 
 insert into public.tech_stack (name, category, sort_order, is_visible)
 select * from (values
-  ('Python',         'Automation & AI',      1,  true),
-  ('Next.js',        'Web frontends',        2,  true),
-  ('TypeScript',     'Type-safe code',       3,  true),
-  ('FastAPI',        'High-speed APIs',      4,  true),
-  ('Django',         'Robust backends',      5,  true),
-  ('Supabase',       'Auth & realtime',      6,  true),
-  ('PostgreSQL',     'Relational data',      7,  true),
-  ('OpenAI / LLMs',  'Agents & reasoning',   8,  true),
-  ('GoHighLevel',    'CRM automation',       9,  true),
-  ('Docker',         'Containerized deploys', 10, true),
-  ('Vercel',         'Edge hosting',         11, true)
+  ('React',          'Frontend',       1,  true),
+  ('Next.js',        'Frontend',       2,  true),
+  ('TypeScript',     'Frontend',       3,  true),
+  ('Tailwind CSS',   'Frontend',       4,  true),
+  ('Python',         'Backend',        5,  true),
+  ('Django',         'Backend',        6,  true),
+  ('Node.js',        'Backend',        7,  true),
+  ('REST APIs',      'Backend',        8,  true),
+  ('PostgreSQL',     'Database',       9,  true),
+  ('MySQL',          'Database',       10, true),
+  ('SQLite',         'Database',       11, true),
+  ('Supabase',       'Database',       12, true),
+  ('LLM Applications',    'AI & Automation', 13, true),
+  ('AI Agents',           'AI & Automation', 14, true),
+  ('Workflow Automation', 'AI & Automation', 15, true),
+  ('API Integrations',    'AI & Automation', 16, true)
 ) as v(name, category, sort_order, is_visible)
 where not exists (select 1 from public.tech_stack t where t.name = v.name);
 

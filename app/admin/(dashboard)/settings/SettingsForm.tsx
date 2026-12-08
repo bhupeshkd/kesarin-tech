@@ -37,7 +37,7 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
           <AdminField
             label="Headline (H1)"
             htmlFor="f-headline"
-            hint="Full homepage headline. Example: Engineering Intelligent Software & AI Automations That Scale Your Business."
+            hint="Full homepage headline. Example: Turning Ideas Into Intelligent Technology."
           >
             <textarea
               id="f-headline"
@@ -50,7 +50,7 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
           <AdminField
             label="Headline Accent Phrase"
             htmlFor="f-headline-accent"
-            hint="Exact phrase inside the headline to highlight in orange. Currently: AI Automations."
+            hint="Exact phrase inside the headline to highlight in orange."
           >
             <input
               id="f-headline-accent"
@@ -189,7 +189,7 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
             id="f-hud"
             name="show_hud_badges"
             label="Show HUD badges"
-            hint="The “AI Agents: Active” and “Latency: < 120ms” overlays on the 3D hero."
+            hint="Small label overlays on the 3D hero (off by default for a cleaner look)."
             defaultChecked={settings.showHudBadges}
           />
         </div>

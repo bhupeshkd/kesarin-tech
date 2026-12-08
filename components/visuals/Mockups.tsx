@@ -47,7 +47,7 @@ export function CrmDashboardMockup() {
             {[
               { k: "Intakes", v: "128" },
               { k: "Auto follow-ups", v: "412" },
-              { k: "Admin time", v: "-70%", hot: true },
+              { k: "Status tracking", v: "Live", hot: true },
             ].map((t) => (
               <div key={t.k} className="rounded-md border border-line bg-surface px-2 py-1.5">
                 <p className="truncate text-[8px] text-muted">{t.k}</p>
@@ -209,7 +209,7 @@ export function OpsConsoleMockup() {
 
         <div className="absolute bottom-2 left-2 rounded border border-line bg-canvas/90 px-1.5 py-1 font-mono text-[7px] leading-tight text-muted">
           <p><span className="text-emerald-500">●</span> 3 agents online</p>
-          <p>queue: 0 · p95 92ms</p>
+          <p>queue: 0</p>
         </div>
       </div>
     </div>
@@ -294,10 +294,10 @@ export function BrowserScoreVisual() {
 export function DeployTerminal() {
   const rows: [string, string][] = [
     ["text-muted", "$ git push origin main"],
-    ["text-sky", "› Running 148 tests ............ passed"],
+    ["text-sky", "› Running tests ............ passed"],
     ["text-sky", "› Type-check & lint ............ clean"],
-    ["text-sky", "› Build (edge, 3 regions) ...... 21.4s"],
-    ["text-emerald-600 dark:text-emerald-400", "✓ Deployed to production · p95 87ms"],
+    ["text-sky", "› Building ..................... succeeded"],
+    ["text-emerald-600 dark:text-emerald-400", "✓ Deployed to production"],
   ];
   return (
     <div className="mt-8 overflow-hidden rounded-xl border border-line bg-canvas shadow-card" aria-hidden="true">

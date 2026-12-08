@@ -55,7 +55,7 @@ export default async function AdminOverviewPage() {
     { label: "Total Leads", value: totalLeads.count ?? 0, icon: Inbox, href: "/admin/leads" },
     { label: "New Inquiries", value: newLeads.count ?? 0, icon: Sparkles, href: "/admin/leads?status=new" },
     { label: "Active Services", value: activeServices.count ?? 0, icon: Layers, href: "/admin/content" },
-    { label: "Published Case Studies", value: publishedCases.count ?? 0, icon: Briefcase, href: "/admin/cases" },
+    { label: "Published Builds", value: publishedCases.count ?? 0, icon: Briefcase, href: "/admin/cases" },
   ];
 
   const recent = recentLeads.data ?? [];
@@ -98,7 +98,7 @@ export default async function AdminOverviewPage() {
               Recent Inquiries
             </h2>
             <p className="mt-0.5 text-sm text-muted">
-              Latest Project Discovery form submissions, newest first.
+              Latest project inquiry form submissions, newest first.
             </p>
           </div>
           <Link

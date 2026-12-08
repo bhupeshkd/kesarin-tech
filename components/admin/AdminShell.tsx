@@ -23,7 +23,7 @@ const NAV = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/settings", label: "Hero & Brand Settings", icon: SlidersHorizontal },
   { href: "/admin/content", label: "Services & Process", icon: Layers },
-  { href: "/admin/cases", label: "Case Studies", icon: Briefcase },
+  { href: "/admin/cases", label: "What We're Building", icon: Briefcase },
   { href: "/admin/stack", label: "Tech Stack", icon: Workflow },
   { href: "/admin/leads", label: "Leads Inbox", icon: Inbox },
 ] as const;

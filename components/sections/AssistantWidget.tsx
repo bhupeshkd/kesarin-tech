@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Bot, MessageCircle, Minimize2, Send, X } from "lucide-react";
-import { ASSISTANT_GREETING, ASSISTANT_PROMPTS } from "@/lib/content";
+import { ASSISTANT_GREETING, ASSISTANT_PROMPTS } from "@/lib/site";
 
 interface Message {
   id: number;
@@ -68,8 +68,8 @@ export default function AssistantWidget() {
     <div className="fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
       {open && (
         <section
-          aria-label="Kesarin AI Assistant"
-          className="animate-slide-up flex h-[min(540px,calc(100dvh-7rem))] w-[min(92vw,380px)] flex-col overflow-hidden rounded-3xl border border-line bg-canvas shadow-pop"
+          aria-label="Kesarin Tech Assistant"
+          className="animate-slide-up flex h-[min(540px,calc(100dvh-7rem))] w-[min(92vw,380px)] flex-col overflow-hidden rounded-3xl border border-line bg-canvas shadow-card"
         >
           <header className="flex items-center gap-3 bg-navy px-5 py-4 text-white dark:bg-surface-2">
             <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent/20 text-accent">
@@ -77,8 +77,8 @@ export default function AssistantWidget() {
               <span className="pulse-dot absolute -right-0.5 -top-0.5 inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 text-emerald-400" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-bold">Kesarin AI Assistant</p>
-              <p className="text-xs text-white/70 dark:text-muted">Typically replies instantly</p>
+              <p className="truncate text-sm font-bold">Kesarin Tech Assistant</p>
+              <p className="text-xs text-white/70 dark:text-muted">Quick answers, no sign-up</p>
             </div>
             <button
               type="button"
@@ -148,8 +148,8 @@ export default function AssistantWidget() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={open ? "Close Kesarin AI Assistant" : "Open Kesarin AI Assistant"}
-        className="group inline-flex items-center gap-2.5 rounded-full bg-navy py-3 pl-4 pr-5 text-sm font-semibold text-white shadow-pop transition-all hover:-translate-y-0.5 hover:bg-[#143757] dark:bg-accent dark:hover:bg-[#ea6a0c]"
+        aria-label={open ? "Close Kesarin Tech Assistant" : "Open Kesarin Tech Assistant"}
+        className="group inline-flex items-center gap-2.5 rounded-full bg-navy py-3 pl-4 pr-5 text-sm font-semibold text-white shadow-card transition-all hover:-translate-y-0.5 hover:bg-[#143757] dark:bg-accent dark:hover:bg-[#ea6a0c]"
       >
         {open ? (
           <X className="h-5 w-5" aria-hidden="true" />
@@ -159,7 +159,7 @@ export default function AssistantWidget() {
             <span className="pulse-dot absolute -right-1.5 -top-1.5 inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 text-emerald-400" />
           </span>
         )}
-        <span className="hidden sm:inline">{open ? "Close" : "Kesarin AI Assistant"}</span>
+        <span className="hidden sm:inline">{open ? "Close" : "Kesarin Tech Assistant"}</span>
       </button>
     </div>
   );

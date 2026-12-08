@@ -1,0 +1,132 @@
+import { AlertTriangle, ArrowUpRight, Boxes, FlaskConical } from "lucide-react";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { Reveal } from "@/components/ui/Reveal";
+import { CrmDashboardMockup, OpsConsoleMockup, ShowroomMockup } from "@/components/visuals/Mockups";
+import type { CaseStudyItem } from "@/lib/site-data";
+
+/** One illustrative mockup per card, in display order (entries are editable in /admin). */
+const BUILDING_VISUALS = [CrmDashboardMockup, ShowroomMockup, OpsConsoleMockup];
+
+/** Only recognised status labels render on the pill; anything else (e.g. a
+ *  legacy numeric metric left in an old DB row) falls back to "Concept". */
+const STATUS_LABELS: Record<string, string> = {
+  "internal project": "Internal Project",
+  prototype: "Prototype",
+  experiment: "Experiment",
+  concept: "Concept",
+  "in development": "In Development",
+};
+
+function statusLabel(raw: string): string {
+  return STATUS_LABELS[raw.trim().toLowerCase()] ?? "Concept";
+}
+
+/**
+ * "What We're Building" — Kesarin Tech's own internal projects, prototypes and
+ * experiments. These are explicitly NOT client case studies.
+ */
+export function Building({ cases }: { cases: CaseStudyItem[] }) {
+  return (
+    <section id="work" className="border-y border-line bg-canvas py-24 sm:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <Reveal className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <SectionHeader
+            align="left"
+            eyebrow="What We're Building"
+            title="Exploring Ideas. Building What's Next."
+            subtitle="Kesarin Tech is just getting started, so instead of client case studies we show our own internal projects, prototypes and experiments — the work we learn from and build on."
+          />
+          <a href="#contact" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand hover:text-accent">
+            Discuss an idea with us <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </Reveal>
+        {cases.length === 0 ? (
+          <Reveal delay={100}>
+            <div className="theme-fade mt-14 flex flex-col items-center rounded-2xl border border-dashed border-line bg-surface px-6 py-16 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                <FlaskConical className="h-6 w-6" />
+              </span>
+              <h3 className="mt-5 font-display text-xl font-bold text-ink">New builds are in progress</h3>
+              <p className="mt-2 max-w-md text-[15px] leading-relaxed text-muted">
+                We&apos;re currently building our first internal prototypes. Check back soon — or tell us what
+                you&apos;d like us to explore.
+              </p>
+              <a href="#contact" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-accent">
+                Start a conversation <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
+          </Reveal>
+        ) : (
+          <div className="mt-14 grid gap-6 lg:grid-cols-3">
+            {cases.map((c, i) => {
+              const Visual = BUILDING_VISUALS[i % BUILDING_VISUALS.length];
+              const status = statusLabel(c.metric);
+              return (
+                <Reveal key={c.id} delay={i * 110}>
+                  <article className="theme-fade group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl">
+                    <div className="relative h-64 overflow-hidden border-b border-line bg-gradient-to-br from-surface via-surface to-brand-soft px-6 pb-4 pt-[68px] dark:from-[#0b1630] dark:via-[#0b1426] dark:to-[#0e1d3a]">
+                      <div className="pointer-events-none absolute inset-0 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)]" />
+                      <div className="pointer-events-none absolute -bottom-16 left-1/2 h-40 w-64 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
+                      <div className="absolute left-5 top-4 flex items-center gap-2">
+                        <span className="rounded-md border border-line bg-canvas/80 px-2 py-1 font-mono text-[10px] font-bold text-muted backdrop-blur">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <span className="rounded-md border border-accent/30 bg-accent-soft px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-accent backdrop-blur">
+                          {status}
+                        </span>
+                      </div>
+                      <div className="relative h-full transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-[1.02]">
+                        <Visual />
+                      </div>
+                    </div>
+                    <div className="flex flex-1 flex-col p-7">
+                      <h3 className="font-display text-xl font-bold leading-snug text-ink">{c.title}</h3>
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        {c.tags.map((t) => (
+                          <span key={t} className="rounded-md border border-line bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-brand">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                      <dl className="mt-6 space-y-5 text-sm">
+                        <div className="flex gap-3">
+                          <dt className="sr-only">The problem we are exploring</dt>
+                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
+                          <dd>
+                            <span className="block text-xs font-semibold uppercase tracking-wider text-muted">The problem</span>
+                            <span className="mt-1 block leading-relaxed text-ink">{c.problem}</span>
+                          </dd>
+                        </div>
+                        <div className="flex gap-3">
+                          <dt className="sr-only">What we are building</dt>
+                          <Boxes className="mt-0.5 h-4 w-4 shrink-0 text-sky" aria-hidden="true" />
+                          <dd>
+                            <span className="block text-xs font-semibold uppercase tracking-wider text-muted">What we&apos;re building</span>
+                            <span className="mt-1 block leading-relaxed text-ink">{c.architecture}</span>
+                          </dd>
+                        </div>
+                        <div className="flex gap-3 rounded-xl border border-accent/20 bg-accent-soft p-3.5">
+                          <dt className="sr-only">What this demonstrates</dt>
+                          <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                          <dd>
+                            <span className="block text-xs font-semibold uppercase tracking-wider text-accent">What it demonstrates</span>
+                            <span className="mt-1 block font-medium leading-relaxed text-ink">{c.outcome}</span>
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+        )}
+
+        <p className="mt-8 text-center text-xs text-muted">
+          Everything here is an internal project, prototype or experiment built by the Kesarin Tech team — not client
+          work. Mockups are illustrative.
+        </p>
+      </div>
+    </section>
+  );
+}

@@ -52,8 +52,8 @@ export default async function LoginPage({
             Sign in to Kesarin Admin
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Manage hero copy, services, case studies, tech stack, and incoming
-            project inquiries.
+            Manage hero copy, services, what we&apos;re building, tech stack, and
+            incoming project inquiries.
           </p>
 
           <div className="mt-6">

@@ -1,83 +1,85 @@
+import { Compass, Eye, Target } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
-import { DeployTerminal } from "@/components/visuals/Mockups";
-import { Gauge, KeyRound, Timer, Users } from "lucide-react";
 
-const VALUES = [
+const PILLARS = [
   {
-    icon: Gauge,
-    title: "Sub-Second Performance",
-    body: "Lean architectures, optimized queries, and edge delivery so every page and API responds instantly.",
-    stat: "< 1s",
+    icon: Eye,
+    title: "Our Vision",
+    body: "A world where even small and growing businesses can use modern software and AI thoughtfully — to work better, not just faster.",
   },
   {
-    icon: Timer,
-    title: "24/7 Autonomous Workflows",
-    body: "AI agents and automations that qualify leads, follow up, and report while your team sleeps.",
-    stat: "24/7",
+    icon: Target,
+    title: "Our Mission",
+    body: "To build practical, reliable software and automation that solves real problems for the businesses we work with — starting small, proving value, and growing from there.",
   },
   {
-    icon: KeyRound,
-    title: "100% Custom Ownership",
-    body: "You own the code, data, and infrastructure. No platform lock-in, no black boxes.",
-    stat: "100%",
+    icon: Compass,
+    title: "How We Work",
+    body: "Direct conversation with the people building your project, clear scope before we start, and honest communication about timelines, costs and trade-offs.",
   },
 ];
 
+/**
+ * About Kesarin Tech — text-led and honest about being a new company.
+ * No fake team, history or metrics. Founder section stays text-only until
+ * a real profile photo is provided.
+ */
 export function About() {
   return (
-    <section id="about" className="border-t border-line bg-surface py-24 sm:py-28">
-      <Reveal className="mx-auto grid max-w-7xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-2">
-        <div>
-          <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-            <span className="h-px w-6 bg-accent" aria-hidden="true" />
-            Why Kesarin Tech
-          </p>
-          <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Built by Engineers, Not Middlemen.
-          </h2>
-          <div className="mt-6 space-y-4 text-base leading-relaxed text-muted sm:text-lg">
-            <p>
-              Kesarin Tech pairs senior-level full-stack architecture with practical AI automation. There are no
-              account managers relaying messages and no outsourced hand-offs — you work directly with the people who
-              design, build, and ship your system.
+    <section id="about" className="border-t border-line bg-canvas py-24 sm:py-28">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+          <Reveal>
+            <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+              <span className="h-px w-6 bg-accent" aria-hidden="true" />
+              About Kesarin Tech
             </p>
-            <p>
-              That gives growing businesses direct access to builders who care about clean code, fast turnaround, and
-              real business ROI — from the first discovery call to long after launch.
-            </p>
-          </div>
-          <DeployTerminal />
-          <div className="mt-4 flex items-center gap-3 rounded-xl border border-line bg-canvas p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-soft text-brand">
-              <Users className="h-5 w-5" />
+            <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+              Small Beginnings. Big Ambitions.
+            </h2>
+            <div className="mt-6 max-w-2xl space-y-4 text-base leading-relaxed text-muted sm:text-lg">
+              <p>
+                Kesarin Tech is a newly established technology company focused on solving real business problems
+                through software, AI and automation. We are at the beginning of our journey — and we think that is a
+                strength: every project gets our full attention, and we would rather grow by doing good work than by
+                claiming experience we don&apos;t have.
+              </p>
+              <p>
+                We build custom software, modern websites and web applications, and practical AI-powered automation
+                for startups and growing businesses. If you bring us an idea, we will tell you honestly what it would
+                take to build — and what it would take to maintain.
+              </p>
             </div>
-            <p className="text-sm text-muted">
-              <span className="font-semibold text-ink">Direct engineer access.</span> Every project gets a senior builder as
-              its single point of contact.
-            </p>
-          </div>
-        </div>
 
-        <div className="grid gap-4">
-          {VALUES.map((v) => (
-            <div
-              key={v.title}
-              className="theme-fade group flex items-start gap-5 rounded-2xl border border-line bg-canvas p-6 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40"
-            >
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                <v.icon className="h-6 w-6" />
-              </div>
-              <div className="flex-1">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h3 className="font-display text-lg font-bold text-ink">{v.title}</h3>
-                  <span className="font-mono text-sm font-bold text-brand">{v.stat}</span>
-                </div>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted">{v.body}</p>
-              </div>
+            <div className="mt-10 max-w-2xl rounded-2xl border border-line bg-surface p-6 sm:p-7">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">Founder</p>
+              <h3 className="mt-2 font-display text-xl font-bold text-ink">A note from the founder</h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted">
+                Kesarin Tech was founded on a simple belief: thoughtful engineering, clear communication and honest
+                work can earn trust — one project at a time. When you contact us, you speak directly with the person
+                responsible for the work, not a sales layer.
+              </p>
+              <p className="mt-4 text-sm font-semibold text-ink">— Founder, Kesarin Tech</p>
             </div>
-          ))}
+          </Reveal>
+
+          <div className="grid content-start gap-4">
+            {PILLARS.map((p, i) => (
+              <Reveal key={p.title} delay={i * 100}>
+                <div className="theme-fade flex items-start gap-5 rounded-2xl border border-line bg-surface p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/30 hover:bg-canvas sm:p-7">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                    <p.icon className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-ink">{p.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted">{p.body}</p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
         </div>
-      </Reveal>
+      </div>
     </section>
   );
 }

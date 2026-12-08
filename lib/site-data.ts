@@ -1,7 +1,12 @@
 
 import { createAnonClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { HERO_COPY, SITE as CONTENT_SITE } from "@/lib/content";
-import { SITE as SITE_CONST } from "@/lib/site";
+import { SITE as CONTENT_SITE } from "@/lib/site";
+
+const HERO_COPY = {
+  badge: "EMERGING TECHNOLOGY COMPANY",
+  subheadline:
+    "Kesarin Tech is an emerging technology company building modern software, AI-powered solutions, and intelligent automation to help businesses move forward.",
+} as const;
 import type {
   CaseStudyRow,
   ProcessStepRow,
@@ -40,20 +45,19 @@ export interface SiteSettings {
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   heroBadge: HERO_COPY.badge,
-  headline:
-    "Engineering Intelligent Software & AI Automations That Scale Your Business.",
-  headlineAccent: "AI Automations",
+  headline: "Turning Ideas Into Intelligent Technology.",
+  headlineAccent: "Intelligent Technology",
   subheadline: HERO_COPY.subheadline,
-  primaryCtaLabel: "Start Your Project",
-  primaryCtaHref: "#contact",
-  secondaryCtaLabel: "Explore Solutions",
-  secondaryCtaHref: "#services",
+  primaryCtaLabel: "Explore What We Build",
+  primaryCtaHref: "#services",
+  secondaryCtaLabel: "Start a Conversation",
+  secondaryCtaHref: "#contact",
   contactEmail: CONTENT_SITE.email,
-  whatsappNumber: SITE_CONST.whatsappNumber,
+  whatsappNumber: CONTENT_SITE.whatsappNumber,
   location: CONTENT_SITE.location,
   footerCopyright: "© 2026 Kesarin Tech. All rights reserved.",
   autoRotateSpeed: 0.65,
-  showHudBadges: true,
+  showHudBadges: false,
 };
 
 function pick(value: string | null | undefined, fallback: string): string {
@@ -117,46 +121,46 @@ export interface ServiceItem {
 
 export const DEFAULT_SERVICES: ServiceItem[] = [
   {
-    id: "default-ai-agents",
-    title: "AI Agents & Workflow Automation",
+    id: "default-custom-software",
+    title: "Custom Software Development",
     description:
-      "Custom LLM conversational agents, voice bots, GoHighLevel & CRM automation journeys, and automated lead-qualification pipelines that operate 24/7.",
+      "Tailored business applications, internal tools and dashboards, backend systems and APIs — designed around how your organisation actually works.",
+    icon: "code",
+    span: "normal",
+    tags: ["Business Applications", "Custom Dashboards", "Backend Systems", "API Development"],
+    visual: null,
+    isActive: true,
+  },
+  {
+    id: "default-ai-automation",
+    title: "AI & Intelligent Automation",
+    description:
+      "AI agents, LLM-powered applications and workflow automation that handle repetitive work and respond to customers reliably, with human oversight where it matters.",
     icon: "bot",
-    span: "wide",
-    tags: ["LLM Agents", "Voice Bots", "GoHighLevel", "Lead Qualification"],
+    span: "normal",
+    tags: ["AI Agents", "LLM-Powered Applications", "Workflow Automation", "Intelligent Business Processes"],
     visual: "agents",
     isActive: true,
   },
   {
-    id: "default-fullstack",
-    title: "Full-Stack Web & SaaS Engineering",
+    id: "default-web-development",
+    title: "Web Development",
     description:
-      "Scalable web applications, client portals, real-time dashboards, and REST/WebSocket APIs engineered with Next.js, Python, FastAPI, and Django.",
-    icon: "code",
-    span: "normal",
-    tags: ["Next.js", "FastAPI", "Django"],
-    visual: null,
-    isActive: true,
-  },
-  {
-    id: "default-websites",
-    title: "High-Converting Business Websites",
-    description:
-      "Fast, SEO-optimized B2B platforms, digital product showrooms, and custom sales funnels designed for clarity and conversion.",
+      "Modern business websites and web applications with responsive, accessible interfaces — built for speed, clarity and easy updating.",
     icon: "globe",
     span: "normal",
-    tags: ["SEO", "Showrooms", "Funnels"],
+    tags: ["Business Websites", "Web Applications", "Responsive Interfaces", "Website Integrations"],
     visual: null,
     isActive: true,
   },
   {
-    id: "default-cloud",
-    title: "Cloud, Databases & System Integrations",
+    id: "default-business-solutions",
+    title: "Business Technology Solutions",
     description:
-      "Resilient relational database architecture (Supabase, PostgreSQL, MySQL), webhook orchestration, and seamless third-party API integrations.",
+      "Practical technology to connect and improve how a business runs — CRM solutions, process automation, third-party integrations and sensible digital transformation.",
     icon: "database",
-    span: "wide",
-    tags: ["Supabase", "PostgreSQL", "MySQL", "Webhooks"],
+    span: "normal",
+    tags: ["CRM Solutions", "Process Automation", "Third-Party Integrations", "Digital Transformation"],
     visual: "infra",
     isActive: true,
   },
@@ -199,30 +203,37 @@ export const DEFAULT_PROCESS_STEPS: ProcessStepItem[] = [
   {
     id: "default-step-1",
     stepNumber: 1,
-    title: "Discover & Audit",
+    title: "Discovery",
     description:
-      "Map operational bottlenecks, define technical scope, and identify high-ROI automation opportunities.",
+      "We learn about your business, your goals and the problem you want to solve — and talk honestly about whether we're the right fit.",
   },
   {
     id: "default-step-2",
     stepNumber: 2,
-    title: "System Architecture",
+    title: "Planning",
     description:
-      "Design clean UI wireframes, database schemas, and integration blueprints before writing production code.",
+      "We define the scope, choose a suitable architecture and agree a realistic roadmap before any development begins.",
   },
   {
     id: "default-step-3",
     stepNumber: 3,
-    title: "Agile Build & AI Training",
+    title: "Development",
     description:
-      "Develop full-stack modules and train custom AI workflows with rigorous testing and transparent milestone demos.",
+      "We build the solution in stages, with progress you can review — focused on clean, maintainable code.",
   },
   {
     id: "default-step-4",
     stepNumber: 4,
-    title: "Deploy & Scale",
+    title: "Testing",
     description:
-      "Launch on high-speed cloud infrastructure with analytics, documentation, and ongoing optimization.",
+      "We validate functionality, usability and performance, and fix what testing reveals before launch.",
+  },
+  {
+    id: "default-step-5",
+    stepNumber: 5,
+    title: "Launch & Support",
+    description:
+      "We deploy the solution, hand over documentation, and provide the ongoing support agreed for your project.",
   },
 ];
 
@@ -238,42 +249,49 @@ export interface CaseStudyItem {
   metricLabel: string;
 }
 
+/**
+ * Internal builds for "What We're Building". Each `metric` field carries a
+ * status label (Internal Project / Prototype / Experiment / Concept) shown
+ * on the card — deliberately not a performance metric.
+ */
 export const DEFAULT_CASE_STUDIES: CaseStudyItem[] = [
   {
-    id: "default-case-1",
-    title: "AI Consultation & CRM Tracker",
-    tags: ["Next.js", "Supabase", "AI Coach"],
+    id: "default-build-1",
+    title: "Kesarin Tech Website & Admin Dashboard",
+    tags: ["Next.js", "Supabase", "TypeScript"],
     problem:
-      "Clinics, coaches, and consultancies often juggle intake forms, status updates, and follow-ups across spreadsheets and inboxes, so leads slip through.",
+      "A new technology company needs a credible online presence and a simple way to receive and manage project inquiries.",
     architecture:
-      "Automated patient/client intake, a real-time status tracking dashboard, and webhook-driven CRM follow-ups on Next.js and Supabase.",
-    outcome: "Designed to automate most repetitive admin work, with a 70% reduction in manual admin time as the target, while every client journey stays tracked in real time.",
-    metric: "-70%",
-    metricLabel: "admin-time reduction goal",
+      "This website, with a Supabase-backed admin dashboard for managing content and a private inbox for project inquiries — designed and built in-house.",
+    outcome:
+      "A working example of the quality of engineering we bring to client projects: fast, accessible, and easy to maintain.",
+    metric: "Internal Project",
+    metricLabel: "",
   },
   {
-    id: "default-case-2",
-    title: "B2B Wholesale & Digital Showroom Platform",
-    tags: ["Full-Stack Web", "Lead Qualification Bot"],
+    id: "default-build-2",
+    title: "AI-Powered Business Assistant",
+    tags: ["LLM Workflows", "Conversational AI"],
     problem:
-      "Wholesale inquiries that arrive outside business hours often go cold before a sales rep can reply.",
+      "Small teams spend hours answering the same questions from customers and visitors, and important enquiries can be missed.",
     architecture:
-      "Interactive catalog storefront paired with an automated inquiry-routing bot that captures and qualifies wholesale buyers.",
-    outcome: "Every buyer inquiry captured and qualified 24/7, then routed instantly to the right sales owner.",
-    metric: "24/7",
-    metricLabel: "buyer qualification",
+      "A conversational assistant prototype that answers common questions from approved information and guides visitors to a project inquiry when a human conversation is needed. You can try the assistant on this page.",
+    outcome:
+      "An exploration of how AI assistants can handle routine questions responsibly, while keeping humans in control where it matters.",
+    metric: "Prototype",
+    metricLabel: "",
   },
   {
-    id: "default-case-3",
-    title: "Multi-Agent Operations Dashboard",
-    tags: ["Python", "FastAPI", "LLM Workflows"],
+    id: "default-build-3",
+    title: "Workflow Automation Experiments",
+    tags: ["Python", "APIs", "Webhooks"],
     problem:
-      "Growing teams end up with lead scoring, notifications, and reporting spread across disconnected tools with no single view.",
+      "Repetitive follow-ups, status updates and data entry across disconnected tools quietly consume teams' time.",
     architecture:
-      "Centralized control panel orchestrating automated lead scoring, email/WhatsApp notifications, and real-time analytics.",
-    outcome: "One live command center for scoring, outreach, and analytics, with no manual coordination overhead.",
-    metric: "1",
-    metricLabel: "unified control panel",
+      "Small internal experiments connecting tools with APIs and webhooks — capturing information, routing it to the right place, and notifying people automatically.",
+    outcome: "Practical experiments in removing manual busywork, done step by step with human oversight.",
+    metric: "Experiment",
+    metricLabel: "",
   },
 ];
 
@@ -330,17 +348,22 @@ export interface TechStackItem {
 }
 
 export const DEFAULT_TECH_STACK: TechStackItem[] = [
-  { id: "default-tech-1", name: "Python", category: "Automation & AI" },
-  { id: "default-tech-2", name: "Next.js", category: "Web frontends" },
-  { id: "default-tech-3", name: "TypeScript", category: "Type-safe code" },
-  { id: "default-tech-4", name: "FastAPI", category: "High-speed APIs" },
-  { id: "default-tech-5", name: "Django", category: "Robust backends" },
-  { id: "default-tech-6", name: "Supabase", category: "Auth & realtime" },
-  { id: "default-tech-7", name: "PostgreSQL", category: "Relational data" },
-  { id: "default-tech-8", name: "OpenAI / LLMs", category: "Agents & reasoning" },
-  { id: "default-tech-9", name: "GoHighLevel", category: "CRM automation" },
-  { id: "default-tech-10", name: "Docker", category: "Containerized deploys" },
-  { id: "default-tech-11", name: "Vercel", category: "Edge hosting" },
+  { id: "default-tech-1", name: "React", category: "Frontend" },
+  { id: "default-tech-2", name: "Next.js", category: "Frontend" },
+  { id: "default-tech-3", name: "TypeScript", category: "Frontend" },
+  { id: "default-tech-4", name: "Tailwind CSS", category: "Frontend" },
+  { id: "default-tech-5", name: "Python", category: "Backend" },
+  { id: "default-tech-6", name: "Django", category: "Backend" },
+  { id: "default-tech-7", name: "Node.js", category: "Backend" },
+  { id: "default-tech-8", name: "REST APIs", category: "Backend" },
+  { id: "default-tech-9", name: "PostgreSQL", category: "Database" },
+  { id: "default-tech-10", name: "MySQL", category: "Database" },
+  { id: "default-tech-11", name: "SQLite", category: "Database" },
+  { id: "default-tech-12", name: "Supabase", category: "Database" },
+  { id: "default-tech-13", name: "LLM Applications", category: "AI & Automation" },
+  { id: "default-tech-14", name: "AI Agents", category: "AI & Automation" },
+  { id: "default-tech-15", name: "Workflow Automation", category: "AI & Automation" },
+  { id: "default-tech-16", name: "API Integrations", category: "AI & Automation" },
 ];
 
 /** Visible tech-stack badges, ordered. Falls back to defaults. */

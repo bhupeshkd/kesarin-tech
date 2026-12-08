@@ -5,32 +5,32 @@ import { toJsonLd } from "@/lib/json-ld";
 
 export const FAQS = [
   {
-    q: "Are we limited to the services listed on this site?",
-    a: "Not at all. The services shown are simply our most requested work. We build to your requirement, whether that's a mobile app, an internal tool or ERP module, an e-commerce platform, a data dashboard, a chatbot, or a system nobody has built before. Tell us the problem and we'll engineer the solution.",
+    q: "What services does Kesarin Tech offer?",
+    a: "We focus on four areas: custom software development (business applications, dashboards, backend systems and APIs), AI and intelligent automation (AI agents, LLM-powered applications and workflow automation), web development (business websites and web applications), and business technology solutions (CRM, process automation, integrations and digital transformation). The best way to know if we can help is to describe what you need — we'll be straight with you.",
   },
   {
-    q: "How quickly can you start, and how long does a typical project take?",
-    a: "Discovery can usually begin within a week. Focused automations (a lead-qualification agent or CRM journey) typically ship in 2–4 weeks; full web platforms typically run 4–8 weeks, with larger SaaS builds scoped individually and delivered in milestones you can review every week.",
+    q: "Can I bring my own software idea?",
+    a: "Yes — that's exactly how we like to work. You don't need a finished specification. Bring the problem you're trying to solve, even in rough words, and we'll help you think through scope, feasibility and a sensible first version.",
   },
   {
-    q: "Do we own the code, data, and AI workflows you build?",
-    a: "Yes. On final payment you receive full ownership of the custom code, database, prompts, and automation logic, deployed to accounts you control. No platform lock-in and no recurring license fees to us.",
+    q: "Do you work with startups and small businesses?",
+    a: "Yes. As a new company ourselves, we understand starting small. We take on projects sized appropriately for startups and growing businesses, and we're transparent about scope and cost before work begins.",
   },
   {
-    q: "Which CRMs and tools can your AI agents integrate with?",
-    a: "We build with GoHighLevel, plus any CRM, helpdesk, or messaging platform with an API or webhooks: email, WhatsApp, calendars, payment gateways, Supabase/PostgreSQL databases, and custom internal systems.",
+    q: "Can you develop custom AI solutions?",
+    a: "Yes, within sensible limits. We build AI assistants, LLM-powered features and workflow automations grounded in your own information, with human oversight where accuracy matters. We're honest about what AI can and can't reliably do, and we won't promise magic.",
   },
   {
-    q: "How do you keep AI agents accurate and safe for customers?",
-    a: "Agents are grounded in your approved knowledge, constrained to defined actions, and tested against real conversation scenarios before launch. Every hand-off to a human and every automated action is logged so you can audit and refine behaviour.",
+    q: "Do you provide ongoing maintenance?",
+    a: "Yes, support after launch can be agreed per project — fixes, small updates and monitoring as needed. Exactly what's included is defined in your agreement before we start, so there are no surprises later.",
   },
   {
-    q: "What does support look like after launch?",
-    a: "Every launch includes documentation, analytics, and a stabilization period. After that you can choose an optimization retainer for monitoring, model and prompt tuning, and new features, or take it fully in-house with our hand-over.",
+    q: "How does the project development process work?",
+    a: "In five stages: Discovery (understanding your problem), Planning (scope and roadmap), Development (building with progress you can review), Testing (validating functionality, usability and performance), and Launch & Support (deployment, handover and agreed ongoing support).",
   },
   {
-    q: "We're outside India. Can you work with us?",
-    a: "Absolutely. We are a remote-first team based in India, set up to work with businesses worldwide, with overlap hours for calls in US, UK, EU, and Middle East time zones.",
+    q: "How can I start a project?",
+    a: "Use the project inquiry form below, email us, or message us on WhatsApp if configured. Tell us what you're trying to achieve in a few sentences — we'll reply, ask the right questions, and agree next steps with you. No obligation.",
   },
 ];
 
@@ -47,23 +47,17 @@ export function FAQ() {
 
   return (
     <section id="faq" className="py-24 sm:py-28">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <Reveal>
           <SectionHeader
             align="left"
             eyebrow="FAQ"
-            title="Questions Teams Ask Before They Start"
-            subtitle="Straight answers on timelines, ownership, integrations, and support. Still unsure? Ask us directly."
+            title="Common Questions"
+            subtitle="Straight answers about what we do and how working with us works. Something else on your mind? Ask us directly."
           />
-          <a
-            href="#contact"
-            className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-accent"
-          >
-            Ask a specific question →
+          <a href="#contact" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:text-accent">
+            Ask a question →
           </a>
         </Reveal>
 

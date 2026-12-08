@@ -23,12 +23,12 @@ export default async function CasesPage() {
   return (
     <div className="space-y-10">
       <SectionTitle
-        title="Case Studies"
-        description="Featured architectures on the homepage. Each case is framed by Problem, Architecture, and Outcome — unpublished cases stay hidden from the public site."
+        title="What We're Building"
+        description="Internal projects, prototypes and experiments shown on the homepage — clearly labelled, never presented as client work. Unpublished entries stay hidden."
       />
 
       <AdminCard
-        title="All Case Studies"
+        title="All Builds"
         description={`${cases.filter((c) => c.is_published).length} published · ${cases.length} total`}
       >
         <div className="space-y-4">
@@ -43,15 +43,15 @@ export default async function CasesPage() {
           ))}
           {cases.length === 0 && (
             <p className="rounded-xl border border-dashed border-line px-4 py-8 text-center text-sm text-muted">
-              No case studies yet — add your first featured architecture below.
+              No builds yet — add your first internal project or prototype below.
             </p>
           )}
         </div>
       </AdminCard>
 
       <AdminCard
-        title="Add a Case Study"
-        description="Fill in the problem you solved, the architecture you built, and the measurable outcome."
+        title="Add a Build"
+        description="Describe the problem being explored, what you're building, and what it demonstrates. Label it honestly (Prototype, Internal Project, Experiment…)."
       >
         <CaseStudyCard mode="create" createAction={createCaseStudy} nextSortOrder={cases.length + 1} />
       </AdminCard>

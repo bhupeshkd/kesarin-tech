@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Kesarin Tech — Intelligent Software & AI Automation";
+export const alt = "Kesarin Tech | Software Development, AI & Automation";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 // Fully static (build-time rendered) — also required for `output: "export"`.
@@ -83,13 +83,13 @@ export default function OpengraphImage() {
               fontWeight: 700,
             }}
           >
-            ENGINEERING-FIRST SOFTWARE &amp; AI STUDIO
+            EMERGING TECHNOLOGY COMPANY
           </div>
           <div style={{ marginTop: 20, fontSize: 60, fontWeight: 800, lineHeight: 1.08, display: "flex", flexWrap: "wrap" }}>
-            Intelligent Software &amp; AI Automations That Scale.
+            Turning Ideas Into Intelligent Technology.
           </div>
           <div style={{ marginTop: 28, fontSize: 24, color: "#94a3b8", lineHeight: 1.4 }}>
-            Custom AI agents · CRM pipelines · High-performance web apps
+            Custom software · AI automation · Modern websites
           </div>
         </div>
       </div>

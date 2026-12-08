@@ -38,7 +38,7 @@ export function CaseStudyCard({
   const [state, formAction] = useActionState(action ?? (async (): Promise<ActionResult> => ({})), initialState);
   const [open, setOpen] = useState(isCreate);
   const uid = caseStudy?.id ?? "new";
-  const title = caseStudy?.title ?? "New case study";
+  const title = caseStudy?.title ?? "New build";
 
   return (
     <div className="rounded-2xl border border-line bg-canvas shadow-card">
@@ -73,7 +73,7 @@ export function CaseStudyCard({
         >
           {isCreate ? (
             <>
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add case study
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add build
             </>
           ) : (
             <>
@@ -131,7 +131,7 @@ export function CaseStudyCard({
                 className={`${adminInputClasses} resize-y`}
               />
             </AdminField>
-            <AdminField label="Outcome" htmlFor={`case-outcome-${uid}`} hint="The measurable result for the client.">
+            <AdminField label="Outcome" htmlFor={`case-outcome-${uid}`} hint="What this build demonstrates. Describe honestly — these are internal projects, not client results.">
               <textarea
                 id={`case-outcome-${uid}`}
                 name="outcome"
@@ -141,7 +141,7 @@ export function CaseStudyCard({
               />
             </AdminField>
             <div className="grid gap-4 sm:grid-cols-2">
-              <AdminField label="Metric (big number)" htmlFor={`case-metric-${uid}`} hint="e.g. -70%, 24/7, 3x">
+              <AdminField label="Status label" htmlFor={`case-metric-${uid}`} hint="e.g. Prototype, Internal Project, Experiment, Concept">
                 <input
                   id={`case-metric-${uid}`}
                   name="metric"
@@ -150,7 +150,7 @@ export function CaseStudyCard({
                   className={adminInputClasses}
                 />
               </AdminField>
-              <AdminField label="Metric Label" htmlFor={`case-metric-label-${uid}`} hint="e.g. manual admin time">
+              <AdminField label="Metric Label (optional)" htmlFor={`case-metric-label-${uid}`} hint="Leave blank for internal builds">
                 <input
                   id={`case-metric-label-${uid}`}
                   name="metric_label"
@@ -164,7 +164,7 @@ export function CaseStudyCard({
               id={`case-published-${uid}`}
               name="is_published"
               label="Published on the public site"
-              hint="Uncheck to keep this case study as a draft."
+              hint="Uncheck to keep this build as a draft."
               defaultChecked={caseStudy ? caseStudy.is_published : true}
             />
             <button
@@ -172,7 +172,7 @@ export function CaseStudyCard({
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#ea6a0c]"
             >
               <Check className="h-4 w-4" aria-hidden="true" />
-              {isCreate ? "Add Case Study" : "Save Case Study"}
+              {isCreate ? "Add Build" : "Save Build"}
             </button>
           </div>
         </form>

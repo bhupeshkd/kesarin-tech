@@ -70,11 +70,11 @@ export function HeroVisual({
               <span className="pulse-dot relative inline-flex h-2 w-2 rounded-full bg-current" />
             </span>
             <Bot className="h-3.5 w-3.5 text-accent" />
-            AI Agents: <span className="text-emerald-600 dark:text-emerald-400">Active</span>
+            AI &amp; Automation
           </div>
           <div className="pointer-events-none absolute bottom-4 right-4 flex items-center gap-2 rounded-xl border border-line bg-canvas/80 px-3 py-2 font-mono text-xs font-semibold text-ink shadow-card backdrop-blur-md sm:bottom-5 sm:right-5">
             <Activity className="h-3.5 w-3.5 text-sky" />
-            Latency: <span className="text-accent">&lt; 120ms</span>
+            Interactive model
           </div>
         </>
       )}

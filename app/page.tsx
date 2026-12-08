@@ -1,16 +1,15 @@
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/sections/Hero";
 import { Services } from "@/components/sections/Services";
-import { Process } from "@/components/sections/Process";
-import { CaseStudies } from "@/components/sections/CaseStudies";
+import { Building } from "@/components/sections/Building";
 import { TechStack } from "@/components/sections/TechStack";
+import { Process } from "@/components/sections/Process";
 import { About } from "@/components/sections/About";
+import { Philosophy } from "@/components/sections/Philosophy";
+import { FAQ } from "@/components/sections/FAQ";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/sections/Footer";
 import AssistantWidget from "@/components/sections/AssistantWidget";
-import { TrustBar } from "@/components/sections/TrustBar";
-import { FAQ } from "@/components/sections/FAQ";
-import { CtaBand } from "@/components/sections/CtaBand";
 import { SITE_URL } from "@/lib/seo";
 import { toJsonLd } from "@/lib/json-ld";
 import {
@@ -52,7 +51,7 @@ export default async function Home() {
     description: settings.subheadline,
     areaServed: "Worldwide",
     address: { "@type": "PostalAddress", addressCountry: "IN" },
-    knowsAbout: ["AI agents", "Workflow automation", "CRM automation", "GoHighLevel", "Next.js", "FastAPI", "Django", "Supabase", "PostgreSQL"],
+    knowsAbout: ["Custom software development", "AI agents", "Workflow automation", "Web applications", "CRM solutions", "Next.js", "Python", "PostgreSQL", "Supabase"],
   };
 
   return (
@@ -62,16 +61,17 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: toJsonLd(orgJsonLd) }}
       />
       <Navbar />
-      <Hero settings={settings} />
-      <TrustBar stack={stack} />
-      <Services services={services} />
-      <Process steps={steps} />
-      <CaseStudies cases={cases} />
-      <TechStack items={stack} />
-      <About />
-      <FAQ />
-      <CtaBand />
-      <Contact settings={settings} />
+      <main>
+        <Hero settings={settings} />
+        <Services services={services} />
+        <Building cases={cases} />
+        <TechStack items={stack} />
+        <Process steps={steps} />
+        <About />
+        <Philosophy />
+        <FAQ />
+        <Contact settings={settings} />
+      </main>
       <Footer settings={settings} />
       <AssistantWidget />
     </>

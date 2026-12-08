@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CheckCircle2, Clock, Loader2, Mail, MapPin, MessageCircle, Send } from "lucide-react";
 import { BUDGET_OPTIONS, SERVICE_OPTIONS } from "@/lib/site";
 import type { SiteSettings } from "@/lib/site-data";
@@ -23,7 +24,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function validate(v: FormState): Errors {
   const e: Errors = {};
   if (v.name.trim().length < 2) e.name = "Please enter your full name.";
-  if (!v.email.trim()) e.email = "Work email is required.";
+  if (!v.email.trim()) e.email = "Email address is required.";
   else if (!EMAIL_RE.test(v.email.trim())) e.email = "Please enter a valid email address.";
   if (v.brief.length > 2000) e.brief = "Please keep the brief under 2,000 characters.";
   return e;
@@ -101,11 +102,11 @@ export function Contact({ settings }: { settings: SiteSettings }) {
             Project Discovery
           </p>
           <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Let&apos;s Engineer Your Next Growth System
+            Have an Idea? Let&apos;s Explore It Together.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-            Tell us where your team loses time today. We&apos;ll show you what to automate, what to build, and what it
-            will take.
+            Tell us what you&apos;re trying to build or solve. We&apos;ll reply personally, talk through scope and
+            next steps, and be honest about timelines and costs.
           </p>
 
           <ul className="mt-9 space-y-4">
@@ -134,8 +135,8 @@ export function Contact({ settings }: { settings: SiteSettings }) {
           <div className="mt-8 flex gap-3 rounded-2xl border border-accent/25 bg-accent-soft p-5">
             <Clock className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
             <p className="text-sm leading-relaxed text-ink">
-              <span className="font-semibold">Quick response promise:</span> We respond within 24 hours with an
-              actionable technical roadmap.
+              <span className="font-semibold">We aim to reply within 1–2 business days</span> with honest next
+              steps — no obligation, no pressure.
             </p>
           </div>
 
@@ -157,11 +158,11 @@ export function Contact({ settings }: { settings: SiteSettings }) {
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500">
                 <CheckCircle2 className="h-9 w-9" />
               </div>
-              <h3 className="mt-6 font-display text-2xl font-bold text-ink">Inquiry received, {values.name.split(" ")[0]}!</h3>
+              <h3 className="mt-6 font-display text-2xl font-bold text-ink">Thank you, {values.name.split(" ")[0]}!</h3>
               <p className="mt-3 max-w-sm text-muted">
-                Thanks for the details. An engineer will review your brief and reply to{" "}
-                <span className="font-semibold text-ink">{values.email}</span> within 24 hours with an actionable technical
-                roadmap.
+                Your inquiry was received. We&apos;ll reply to{" "}
+                <span className="font-semibold text-ink">{values.email}</span> within 1–2 business days with honest
+                next steps.
               </p>
               <button
                 type="button"
@@ -181,15 +182,15 @@ export function Contact({ settings }: { settings: SiteSettings }) {
               <Field id="name" label="Full Name" required error={touched.name ? errors.name : undefined}>
                 <input id="field-name" name="name" autoComplete="name" placeholder="Your full name" value={values.name} onChange={update("name")} onBlur={blur("name")} className={fieldClass("name")} aria-invalid={!!(touched.name && errors.name)} aria-describedby="err-name" />
               </Field>
-              <Field id="email" label="Work Email" required error={touched.email ? errors.email : undefined}>
+              <Field id="email" label="Email Address" required error={touched.email ? errors.email : undefined}>
                 <input id="field-email" name="email" type="email" autoComplete="email" placeholder="you@company.com" value={values.email} onChange={update("email")} onBlur={blur("email")} className={fieldClass("email")} aria-invalid={!!(touched.email && errors.email)} aria-describedby="err-email" />
               </Field>
-              <Field id="company" label="Company / Website" className="sm:col-span-2">
-                <input id="field-company" name="company" autoComplete="organization" placeholder="Company name or website URL" value={values.company} onChange={update("company")} className={fieldClass("company")} />
+              <Field id="company" label="Company Name (optional)" className="sm:col-span-2">
+                <input id="field-company" name="company" autoComplete="organization" placeholder="Company name (optional)" value={values.company} onChange={update("company")} className={fieldClass("company")} />
               </Field>
-              <Field id="service" label="Service Needed">
+              <Field id="service" label="Project Type">
                 <select id="field-service" name="service" value={values.service} onChange={update("service")} className={`${fieldClass("service")} select-chevron`}>
-                  <option value="">Select a service</option>
+                  <option value="">Select a project type</option>
                   {SERVICE_OPTIONS.map((o) => (
                     <option key={o} value={o}>{o}</option>
                   ))}
@@ -203,8 +204,8 @@ export function Contact({ settings }: { settings: SiteSettings }) {
                   ))}
                 </select>
               </Field>
-              <Field id="brief" label="Project Brief" className="sm:col-span-2" error={touched.brief ? errors.brief : undefined} hint={`${values.brief.length}/2000`}>
-                <textarea id="field-brief" name="brief" rows={5} placeholder="Describe your requirement in your own words: what you want built or automated, your goals, current tools, and timeline. Any kind of project is welcome." value={values.brief} onChange={update("brief")} onBlur={blur("brief")} className={`${fieldClass("brief")} resize-y`} aria-describedby="err-brief" />
+              <Field id="brief" label="Project Description" className="sm:col-span-2" error={touched.brief ? errors.brief : undefined} hint={`${values.brief.length}/2000`}>
+                <textarea id="field-brief" name="brief" rows={5} placeholder="Tell us about your idea or problem in your own words: what you'd like to build, who it's for, and any timeline you have in mind. Rough is fine — we'll help you shape it." value={values.brief} onChange={update("brief")} onBlur={blur("brief")} className={`${fieldClass("brief")} resize-y`} aria-describedby="err-brief" />
               </Field>
 
               {status === "error" && (
@@ -225,11 +226,14 @@ export function Contact({ settings }: { settings: SiteSettings }) {
                     </>
                   ) : (
                     <>
-                      Send Project Inquiry <Send className="h-4 w-4" />
+                      Send Inquiry <Send className="h-4 w-4" />
                     </>
                   )}
                 </button>
-                <p className="mt-3 text-center text-xs text-muted">No spam, no sales scripts — just an engineer reviewing your brief.</p>
+                <p className="mt-3 text-center text-xs text-muted">
+                  No spam, no obligation. We only use your details to reply to your inquiry — see our{" "}
+                  <Link href="/privacy" className="font-semibold text-brand hover:text-accent">Privacy Policy</Link>.
+                </p>
               </div>
             </form>
           )}

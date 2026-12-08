@@ -2,37 +2,57 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/ui/Reveal";
 import type { TechStackItem } from "@/lib/site-data";
 
+const GROUP_ORDER = ["Frontend", "Backend", "Database", "AI & Automation"];
+
+/** Technology Ecosystem — tools grouped into logical categories, typographic labels. */
 export function TechStack({ items }: { items: TechStackItem[] }) {
+  const groups = new Map<string, TechStackItem[]>();
+  for (const item of items) {
+    const key = (item.category ?? "").trim() || "Tools";
+    const list = groups.get(key) ?? [];
+    list.push(item);
+    groups.set(key, list);
+  }
+  const ordered = [...GROUP_ORDER.filter((g) => groups.has(g)), ...[...groups.keys()].filter((g) => !GROUP_ORDER.includes(g))];
+
   return (
     <section id="stack" className="py-24 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
-        <SectionHeader
-          eyebrow="Technology Stack"
-          title="Proven Tools, Production-Grade Results"
-          subtitle="We choose boring, battle-tested technology where reliability matters and cutting-edge AI where it creates leverage."
-        />
+          <SectionHeader
+            eyebrow="Technology Ecosystem"
+            title="Built on Solid, Proven Technology"
+            subtitle="We work with established tools that are well supported and easy to maintain — and we choose the right one for each project rather than forcing a favourite stack."
+          />
         </Reveal>
-        <ul className="mt-14 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {items.map((t, i) => (
-            <li
-              key={t.id}
-              className="theme-fade group flex flex-col justify-between rounded-xl border border-line bg-surface px-4 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/40 hover:bg-canvas"
-            >
-              <div className="flex items-center gap-2">
-                <span
-                  className={`h-2 w-2 rounded-full transition-transform group-hover:scale-125 ${i % 3 === 0 ? "bg-accent" : "bg-sky"}`}
-                  aria-hidden="true"
-                />
-                <span className="font-display text-[15px] font-bold text-ink">{t.name}</span>
-              </div>
-              <span className="mt-1.5 pl-4 text-xs text-muted">{t.category}</span>
-            </li>
-          ))}
-          <li className="flex items-center justify-center rounded-xl border border-dashed border-line px-4 py-4 text-center text-xs font-medium text-muted">
-            + the right tool for your stack
-          </li>
-        </ul>
+
+        {ordered.length === 0 ? (
+          <Reveal delay={100}>
+            <p className="mt-12 rounded-2xl border border-dashed border-line bg-surface px-6 py-10 text-center text-sm text-muted">
+              Our technology list is being updated. Everything we build uses well-supported, mainstream tools.
+            </p>
+          </Reveal>
+        ) : (
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {ordered.map((group, gi) => (
+              <Reveal key={group} delay={gi * 90}>
+                <div className="theme-fade h-full rounded-2xl border border-line bg-surface p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/30 hover:bg-canvas">
+                  <h3 className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-accent">{group}</h3>
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {(groups.get(group) ?? []).map((t) => (
+                      <li
+                        key={t.id}
+                        className="rounded-lg border border-line bg-canvas px-3 py-1.5 font-display text-sm font-semibold text-ink"
+                      >
+                        {t.name}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
