@@ -24,10 +24,14 @@ import {
 // Homepage is rendered on the server and revalidated on demand by the admin
 // dashboard (revalidatePath("/")) after every edit. The 60s window is a
 // safety net so content also refreshes if a revalidation is ever missed.
-// GitHub Pages uses a fully static export instead (no ISR available) — note
-// `revalidate = false` is an invalid segment config, so it is omitted there.
-export const revalidate =
-  process.env.GITHUB_PAGES === "true" ? undefined : 60;
+//
+// NOTE: Next.js statically extracts segment configs, so `revalidate` must be
+// a plain literal — conditional expressions (e.g. based on process.env) are
+// rejected at build time ("Invalid segment configuration export detected").
+// `output: "export"` (used for GitHub Pages) prerenders this route fully
+// statically and ignores the revalidation window, so the literal below is
+// correct for both the server (ISR) and Pages (static export) builds.
+export const revalidate = 60;
 
 export default async function Home() {
   const [settings, services, steps, cases, stack] = await Promise.all([

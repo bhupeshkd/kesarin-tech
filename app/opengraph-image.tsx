@@ -3,6 +3,8 @@ import { ImageResponse } from "next/og";
 export const alt = "Kesarin Tech — Intelligent Software & AI Automation";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
+// Fully static (build-time rendered) — also required for `output: "export"`.
+export const dynamic = "force-static";
 
 // Statically generated at build time. Social preview for LinkedIn, X, WhatsApp, Slack.
 export default function OpengraphImage() {
