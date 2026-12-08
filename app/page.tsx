@@ -24,9 +24,10 @@ import {
 // Homepage is rendered on the server and revalidated on demand by the admin
 // dashboard (revalidatePath("/")) after every edit. The 60s window is a
 // safety net so content also refreshes if a revalidation is ever missed.
-// GitHub Pages uses a fully static export instead (no ISR available).
+// GitHub Pages uses a fully static export instead (no ISR available) — note
+// `revalidate = false` is an invalid segment config, so it is omitted there.
 export const revalidate =
-  process.env.GITHUB_PAGES === "true" ? false : 60;
+  process.env.GITHUB_PAGES === "true" ? undefined : 60;
 
 export default async function Home() {
   const [settings, services, steps, cases, stack] = await Promise.all([
