@@ -1,5 +1,5 @@
 -- ============================================================================
--- BhuvTek Technologies — Admin Dashboard schema (Supabase PostgreSQL)
+-- Kesarin Tech — Admin Dashboard schema (Supabase PostgreSQL)
 -- Run this entire file once in: Supabase Dashboard → SQL Editor → New query
 --
 -- AFTER running:
@@ -208,13 +208,13 @@ insert into public.site_settings (
   'ENGINEERING-FIRST SOFTWARE & AI STUDIO',
   'Engineering Intelligent Software & AI Automations That Scale Your Business.',
   'AI Automations',
-  'BhuvTek Technologies designs custom AI agents, automated CRM pipelines, and high-performance web applications built for speed, reliability, and measurable growth.',
+  'Kesarin Tech designs custom AI agents, automated CRM pipelines, and high-performance web applications built for speed, reliability, and measurable growth.',
   'Start Your Project', '#contact',
   'Explore Solutions', '#services',
-  'hello@bhuvtek.com',
+  'hello@kesarintech.com',
   '',                                   -- set your WhatsApp digits here or in /admin
   'India / Global Remote',
-  '© 2026 BhuvTek Technologies. All rights reserved.',
+  '© 2026 Kesarin Tech. All rights reserved.',
   0.65, true
 )
 on conflict (id) do nothing;

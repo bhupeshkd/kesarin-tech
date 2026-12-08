@@ -51,7 +51,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   contactEmail: CONTENT_SITE.email,
   whatsappNumber: SITE_CONST.whatsappNumber,
   location: CONTENT_SITE.location,
-  footerCopyright: "© 2026 BhuvTek Technologies. All rights reserved.",
+  footerCopyright: "© 2026 Kesarin Tech. All rights reserved.",
   autoRotateSpeed: 0.65,
   showHudBadges: true,
 };

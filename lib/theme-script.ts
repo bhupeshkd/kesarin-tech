@@ -1,4 +1,4 @@
-export const THEME_STORAGE_KEY = "bhuvtek-theme";
+export const THEME_STORAGE_KEY = "kesarintech-theme";
 
 /**
  * Inline script injected into <head>. Runs before first paint so the correct

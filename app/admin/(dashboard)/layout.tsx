@@ -4,8 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { AdminShell } from "@/components/admin/AdminShell";
 
 export const metadata: Metadata = {
-  title: "BhuvTek Admin Dashboard",
-  description: "Manage BhuvTek Technologies website content and leads.",
+  title: "Kesarin Admin Dashboard",
+  description: "Manage Kesarin Tech website content and leads.",
   robots: { index: false, follow: false },
 };
 

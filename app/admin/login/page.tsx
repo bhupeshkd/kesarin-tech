@@ -6,8 +6,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { InfoNotice } from "@/components/admin/ui";
 
 export const metadata: Metadata = {
-  title: "Admin Sign In — BhuvTek Technologies",
-  description: "Sign in to manage the BhuvTek Technologies website.",
+  title: "Admin Sign In — Kesarin Tech",
+  description: "Sign in to manage the Kesarin Tech website.",
   robots: { index: false, follow: false },
 };
 
@@ -49,7 +49,7 @@ export default async function LoginPage({
             Admin Console
           </p>
           <h1 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink">
-            Sign in to BhuvTek Admin
+            Sign in to Kesarin Admin
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             Manage hero copy, services, case studies, tech stack, and incoming

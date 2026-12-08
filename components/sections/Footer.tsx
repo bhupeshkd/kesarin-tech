@@ -16,10 +16,10 @@ const FALLBACK_SETTINGS: SiteSettings = {
   primaryCtaHref: "#contact",
   secondaryCtaLabel: "",
   secondaryCtaHref: "#services",
-  contactEmail: "hello@bhuvtek.com",
+  contactEmail: "hello@kesarintech.com",
   whatsappNumber: "",
   location: "India / Global Remote",
-  footerCopyright: "© 2026 BhuvTek Technologies. All rights reserved.",
+  footerCopyright: "© 2026 Kesarin Tech. All rights reserved.",
   autoRotateSpeed: 0.65,
   showHudBadges: true,
 };
@@ -62,7 +62,7 @@ function buildLegal(email: string): Record<LegalDoc, { title: string; updated: s
     sections: [
       {
         h: "Use of this website",
-        p: "Content on this website is provided for general information about BhuvTek Technologies and its services. You agree not to misuse the site or attempt to disrupt its operation.",
+        p: "Content on this website is provided for general information about Kesarin Tech and its services. You agree not to misuse the site or attempt to disrupt its operation.",
       },
       {
         h: "Project engagements",
@@ -74,7 +74,7 @@ function buildLegal(email: string): Record<LegalDoc, { title: string; updated: s
       },
       {
         h: "Limitation of liability",
-        p: "BhuvTek Technologies is not liable for indirect or consequential damages arising from use of this website. Liability for project work is defined in the applicable client agreement.",
+        p: "Kesarin Tech is not liable for indirect or consequential damages arising from use of this website. Liability for project work is defined in the applicable client agreement.",
       },
       {
         h: "Contact",

@@ -155,7 +155,7 @@ export function AdminShell({
               </button>
               <div className="min-w-0">
                 <p className="truncate font-display text-base font-bold text-ink">
-                  BhuvTek Admin
+                  Kesarin Admin
                 </p>
                 <p className="hidden truncate text-xs text-muted sm:block">{userEmail}</p>
               </div>

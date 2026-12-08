@@ -1,6 +1,6 @@
 export const SITE = {
-  name: "BhuvTek Technologies",
-  email: "hello@bhuvtek.com",
+  name: "Kesarin Tech",
+  email: "hello@kesarintech.com",
   location: "India / Global Remote",
   /**
    * WhatsApp number in international format without "+" (e.g. "919876543210").
@@ -10,7 +10,7 @@ export const SITE = {
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "",
 } as const;
 
-export function whatsappLink(message = "Hi BhuvTek, I'd like to discuss a project.") {
+export function whatsappLink(message = "Hi Kesarin, I'd like to discuss a project.") {
   const text = encodeURIComponent(message);
   return SITE.whatsappNumber
     ? `https://wa.me/${SITE.whatsappNumber}?text=${text}`

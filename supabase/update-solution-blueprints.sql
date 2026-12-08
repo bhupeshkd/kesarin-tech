@@ -1,4 +1,4 @@
--- Reframe the seeded case studies as solution blueprints (BhuvTek has no client
+-- Reframe the seeded case studies as solution blueprints (Kesarin has no client
 -- projects to showcase yet). Run once in Supabase Dashboard -> SQL Editor.
 -- Only rows whose text still matches the original seed are changed, so any
 -- edits you already made in /admin are left alone.

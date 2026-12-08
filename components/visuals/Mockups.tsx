@@ -301,7 +301,7 @@ export function DeployTerminal() {
   ];
   return (
     <div className="mt-8 overflow-hidden rounded-xl border border-line bg-canvas shadow-card" aria-hidden="true">
-      <WindowChrome label="bhuvtek — deploy" />
+      <WindowChrome label="kesarin — deploy" />
       <div className="space-y-1.5 px-4 py-3.5 font-mono text-[11.5px]">
         {rows.map(([c, t], i) => (
           <p key={i} className={`mock-line ${c}`} style={{ animationDelay: `${i * 450}ms` }}>

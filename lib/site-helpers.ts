@@ -14,7 +14,7 @@ export const FALLBACK_LOCATION = CONTENT_SITE.location;
 /** Build a wa.me link from a digits-only number (empty → chat picker). */
 export function whatsappUrl(
   number: string,
-  message = "Hi BhuvTek, I'd like to discuss a project.",
+  message = "Hi Kesarin, I'd like to discuss a project.",
 ): string {
   const text = encodeURIComponent(message);
   const digits = (number ?? "").replace(/[^\d]/g, "");

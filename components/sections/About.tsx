@@ -30,14 +30,14 @@ export function About() {
         <div>
           <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">
             <span className="h-px w-6 bg-accent" aria-hidden="true" />
-            Why BhuvTek Technologies
+            Why Kesarin Tech
           </p>
           <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             Built by Engineers, Not Middlemen.
           </h2>
           <div className="mt-6 space-y-4 text-base leading-relaxed text-muted sm:text-lg">
             <p>
-              BhuvTek Technologies pairs senior-level full-stack architecture with practical AI automation. There are no
+              Kesarin Tech pairs senior-level full-stack architecture with practical AI automation. There are no
               account managers relaying messages and no outsourced hand-offs — you work directly with the people who
               design, build, and ship your system.
             </p>

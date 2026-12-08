@@ -57,7 +57,7 @@ export function LoginForm({ next }: { next: string }) {
             type="email"
             autoComplete="username"
             required
-            placeholder="you@bhuvtek.com"
+            placeholder="you@kesarintech.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className={`${adminInputClasses} pl-10`}
@@ -103,7 +103,7 @@ export function LoginForm({ next }: { next: string }) {
       </button>
 
       <p className="text-center text-xs text-muted">
-        Demo access is disabled — only the BhuvTek admin account can sign in.
+        Demo access is disabled — only the Kesarin admin account can sign in.
       </p>
     </form>
   );

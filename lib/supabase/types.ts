@@ -1,4 +1,4 @@
-/** Row shapes for the BhuvTek Supabase schema (see supabase/schema.sql). */
+/** Row shapes for the Kesarin Supabase schema (see supabase/schema.sql). */
 
 export type LeadStatus = "new" | "contacted" | "proposal" | "closed";
 

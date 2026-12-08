@@ -11,9 +11,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
   icons: { icon: "/favicon.svg" },
-  title: "BhuvTek Technologies — Intelligent Software & AI Automation",
+  title: "Kesarin Tech — Intelligent Software & AI Automation",
   description:
-    "BhuvTek Technologies designs custom AI agents, automated CRM pipelines, and high-performance web applications built for speed, reliability, and measurable growth.",
+    "Kesarin Tech designs custom AI agents, automated CRM pipelines, and high-performance web applications built for speed, reliability, and measurable growth.",
   keywords: [
     "AI automation agency",
     "AI agents",
@@ -25,16 +25,16 @@ export const metadata: Metadata = {
     "India",
   ],
   openGraph: {
-    title: "BhuvTek Technologies — Intelligent Software & AI Automation",
+    title: "Kesarin Tech — Intelligent Software & AI Automation",
     description:
       "Custom AI agents, automated CRM pipelines, and high-performance web applications built for measurable growth.",
     type: "website",
-    siteName: "BhuvTek Technologies",
+    siteName: "Kesarin Tech",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "BhuvTek Technologies — Intelligent Software & AI Automation",
+    title: "Kesarin Tech — Intelligent Software & AI Automation",
     description:
       "Custom AI agents, automated CRM pipelines, and high-performance web applications built for measurable growth.",
   },

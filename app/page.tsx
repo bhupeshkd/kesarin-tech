@@ -38,7 +38,7 @@ export default async function Home() {
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
-    name: "BhuvTek Technologies",
+    name: "Kesarin Tech",
     url: SITE_URL,
     logo: `${SITE_URL}/favicon.svg`,
     email: settings.contactEmail,

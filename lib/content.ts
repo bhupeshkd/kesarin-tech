@@ -1,10 +1,10 @@
 /** Single source of truth for site copy, links and form options. */
 
 export const SITE = {
-  name: "BhuvTek Technologies",
-  email: "hello@bhuvtek.com",
+  name: "Kesarin Tech",
+  email: "hello@kesarintech.com",
   location: "India / Global Remote",
-  whatsappUrl: "https://wa.me/?text=Hi%20BhuvTek%20Technologies%2C%20I%27d%20like%20to%20discuss%20a%20project.",
+  whatsappUrl: "https://wa.me/?text=Hi%20Kesarin%20Tech%2C%20I%27d%20like%20to%20discuss%20a%20project.",
 } as const;
 
 export const NAV_LINKS = [
@@ -21,7 +21,7 @@ export const HERO_COPY = {
   headlineB: "& AI Automations",
   headlineC: "That Scale Your Business.",
   subheadline:
-    "BhuvTek Technologies designs custom AI agents, automated CRM pipelines, and high-performance web applications built for speed, reliability, and measurable growth.",
+    "Kesarin Tech designs custom AI agents, automated CRM pipelines, and high-performance web applications built for speed, reliability, and measurable growth.",
 } as const;
 
 export const SERVICES_INTRO = {
@@ -120,7 +120,7 @@ export const SERVICE_OPTIONS = [
 export const BUDGET_OPTIONS = ["< $1,000", "$1,000 – $3,000", "$3,000 – $7,500", "$7,500+"] as const;
 
 export const ASSISTANT_GREETING =
-  "Hi! I'm the BhuvTek AI Assistant. Ask me about our services, how AI automations work, or jump straight to a project inquiry.";
+  "Hi! I'm the Kesarin AI Assistant. Ask me about our services, how AI automations work, or jump straight to a project inquiry.";
 
 export const ASSISTANT_PROMPTS = [
   {

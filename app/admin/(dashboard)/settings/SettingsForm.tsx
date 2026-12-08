@@ -118,7 +118,7 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
           <AdminField
             label="Contact Email"
             htmlFor="f-contact-email"
-            hint="e.g. hello@bhuvtek.com or bhupeshh.deww@gmail.com"
+            hint="e.g. hello@kesarintech.com or bhupeshh.deww@gmail.com"
           >
             <input
               id="f-contact-email"

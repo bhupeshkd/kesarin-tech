@@ -1,4 +1,4 @@
-# BhuvTek Admin Dashboard — Supabase setup
+# Kesarin Admin Dashboard — Supabase setup
 
 The `/admin` dashboard is powered by Supabase Auth + Postgres. Follow these
 steps once; after that, all site content is managed from `/admin` with no code
@@ -29,7 +29,7 @@ is safe to re-run (policies are dropped/recreated; seeds use conflict guards).
 
 1. Go to **Authentication → Users → Add user**.
 2. Enter your admin email (e.g. `bhupeshh.deww@gmail.com` or
-   `hello@bhuvtek.com`) and a strong password. Confirm the user.
+   `hello@kesarintech.com`) and a strong password. Confirm the user.
 3. Recommended: **Authentication → Providers → Email** → turn OFF
    "Allow new users to sign up" so only you can ever hold an account.
 
