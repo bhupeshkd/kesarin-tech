@@ -174,7 +174,7 @@ export const TOPICS: Topic[] = [
       procedure: 3, "how do you work": 5,
     },
     answer:
-      "We work in four clear steps:\n1. Discovery — understanding your requirements, goals and challenges\n2. Planning — approach, scope and roadmap\n3. Development — build, integrate and test, with progress you can review\n4. Delivery & Support — deployment and agreed post-launch assistance",
+      "We work in four clear steps:\n1. Discover — understanding the business, requirements and challenges\n2. Strategize — the right technical approach and solution architecture\n3. Build — develop, integrate and test, with progress you can review\n4. Deliver & Improve — deploy, gather feedback, and continuously improve it",
     actions: [{ type: "section", label: "See our process", href: "#process" }, PROJECT],
     followUps: ["timeline", "pricing", "support"],
   },
@@ -237,7 +237,7 @@ export const TOPICS: Topic[] = [
       "who is behind": 5, owner: 4,
     },
     answer:
-      "Kesarin Tech is an engineering-first software and AI company from India. We build custom software, web applications and practical AI & workflow automation for growing businesses — starting with the problem, keeping systems simple, and being upfront about cost and scope.",
+      "Kesarin Tech is an emerging technology company from India, focused on intelligent software, AI-powered solutions and business automation. We build with purpose — starting with the problem, keeping systems simple, and being upfront about cost and scope.",
     actions: [{ type: "section", label: "About us", href: "#about" }],
     followUps: ["work", "services"],
   },

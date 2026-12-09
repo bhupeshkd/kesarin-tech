@@ -5,9 +5,7 @@ import { Building } from "@/components/sections/Building";
 import { TechStack } from "@/components/sections/TechStack";
 import { Process } from "@/components/sections/Process";
 import { About } from "@/components/sections/About";
-import { Approach } from "@/components/sections/Approach";
 import { Expectations } from "@/components/sections/Expectations";
-import { Philosophy } from "@/components/sections/Philosophy";
 import { FAQ } from "@/components/sections/FAQ";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/sections/Footer";
@@ -68,12 +66,10 @@ export default async function Home() {
         <Hero settings={settings} />
         <Services services={services} />
         <Building cases={cases} />
-        <Approach />
         <TechStack items={stack} />
         <Process steps={steps} />
         <Expectations />
         <About />
-        <Philosophy />
         <FAQ />
         <Contact settings={settings} />
       </main>

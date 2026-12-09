@@ -85,6 +85,8 @@ jobs:
             'BhuvTek'
             'bhuv-tek'
             'Explore Solutions'
+            'Engineering Intelligent Software'
+            'Discuss Your Project'
             '70%'
             '148 tests'
             'tests passed'
@@ -105,10 +107,10 @@ jobs:
             fi
           done
           required=(
-            'Engineering Intelligent Software'
-            'Discuss Your Project'
+            'Engineering Tomorrow. Building Today.'
+            'Let'
             'Explore Our Work'
-            'Delivery &amp; Support'
+            'Deliver &amp; Improve'
             'AI &amp; Workflow Automation'
             'Custom Software Development'
             'Web Applications'

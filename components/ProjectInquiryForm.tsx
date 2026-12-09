@@ -151,15 +151,15 @@ export function ProjectInquiryForm({ contactEmail, idPrefix = "field", onClose }
           <Field id="name" prefix={idPrefix} label="Full Name" required error={touched.name ? errors.name : undefined}>
             <input id={fid("name")} name="name" autoComplete="name" placeholder="Your full name" value={values.name} onChange={update("name")} onBlur={blur("name")} className={fieldClass("name")} aria-invalid={!!(touched.name && errors.name)} aria-describedby={`${idPrefix}-err-name`} />
           </Field>
-          <Field id="email" prefix={idPrefix} label="Email Address" required error={touched.email ? errors.email : undefined}>
+          <Field id="email" prefix={idPrefix} label="Business Email" required error={touched.email ? errors.email : undefined}>
             <input id={fid("email")} name="email" type="email" autoComplete="email" placeholder="you@company.com" value={values.email} onChange={update("email")} onBlur={blur("email")} className={fieldClass("email")} aria-invalid={!!(touched.email && errors.email)} aria-describedby={`${idPrefix}-err-email`} />
           </Field>
           <Field id="company" prefix={idPrefix} label="Company Name (optional)" className="sm:col-span-2">
             <input id={fid("company")} name="company" autoComplete="organization" placeholder="Company name (optional)" value={values.company} onChange={update("company")} className={fieldClass("company")} />
           </Field>
-          <Field id="service" prefix={idPrefix} label="Project Type">
+          <Field id="service" prefix={idPrefix} label="Service Required">
             <select id={fid("service")} name="service" value={values.service} onChange={update("service")} className={`${fieldClass("service")} select-chevron`}>
-              <option value="">Select a project type</option>
+              <option value="">Select a service</option>
               {SERVICE_OPTIONS.map((o) => (
                 <option key={o} value={o}>{o}</option>
               ))}

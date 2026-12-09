@@ -1,21 +1,21 @@
-import { Compass, Eye, Target } from "lucide-react";
+import { Compass, Lightbulb, Rocket } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 
-const PILLARS = [
-  {
-    icon: Eye,
-    title: "Our Vision",
-    body: "A world where even small and growing businesses can use modern software and AI thoughtfully — to work better, not just faster. We are building toward that one project at a time.",
-  },
-  {
-    icon: Target,
-    title: "Our Mission",
-    body: "To build practical, reliable software and automation that solves real problems for the businesses we work with — starting small, proving value, and growing from there.",
-  },
+const PRINCIPLES = [
   {
     icon: Compass,
-    title: "Our Engineering Philosophy",
-    body: "Start with the problem, keep the system simple, and choose technology that can be supported for years. No cleverness for its own sake — clean, maintainable work that the next person can understand.",
+    title: "Engineering with Purpose",
+    body: "Technology should serve a clear business goal. We start with the problem — not the technology stack — and keep systems simple enough to maintain for years.",
+  },
+  {
+    icon: Lightbulb,
+    title: "Innovation Through Technology",
+    body: "We explore new tools and techniques in our own prototypes, then bring only what genuinely works into client projects — practical innovation, not trends for their own sake.",
+  },
+  {
+    icon: Rocket,
+    title: "Building for the Future",
+    body: "We are an emerging company, growing one project at a time. Every build is designed to be reliable today and extendable tomorrow, so the work we ship keeps getting better.",
   },
 ];
 
@@ -35,24 +35,22 @@ export function About() {
               About Kesarin Tech
             </p>
             <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Built Because Good Software Shouldn&apos;t Be a Gamble.
+              Built on Curiosity. Driven by Innovation.
             </h2>
             <div className="mt-6 max-w-2xl space-y-4 text-base leading-relaxed text-muted sm:text-lg">
               <p>
-                <span className="font-semibold text-ink">Why Kesarin Tech exists.</span> We started Kesarin Tech
-                because too many small businesses are stuck between expensive agencies that overcomplicate everything
-                and off-the-shelf tools that almost fit. We saw a gap for an engineering partner that listens first,
-                builds practically, and charges honestly for work that actually solves the problem.
+                <span className="font-semibold text-ink">Kesarin Tech is an emerging technology company</span> focused
+                on building intelligent digital solutions. We combine software engineering, AI, and automation to solve
+                practical business challenges.
               </p>
               <p>
-                We are a young company at the beginning of our journey — and we think that is a strength. Every
-                project gets our full attention, direct communication, and a clear scope before we start. We would
-                rather grow by doing good work than by claiming experience we don&apos;t have.
+                Our approach is simple: understand the problem, engineer the right solution, and continuously improve
+                it. We believe meaningful technology should be practical, reliable, and built with purpose.
               </p>
               <p>
-                Today we build custom software, modern web applications, and practical AI-powered automation for
-                startups and growing businesses. If you bring us an idea, we will tell you honestly what it would
-                take to build — and what it would take to maintain.
+                We are a young company at the beginning of our journey — and we think that is a strength. Every project
+                gets our full attention, direct communication, and a clear scope before we start. We would rather grow
+                by doing good work than by claiming experience we don&apos;t have.
               </p>
             </div>
 
@@ -81,7 +79,7 @@ export function About() {
           </Reveal>
 
           <div className="grid content-start gap-4">
-            {PILLARS.map((p, i) => (
+            {PRINCIPLES.map((p, i) => (
               <Reveal key={p.title} delay={i * 100}>
                 <div className="theme-fade flex items-start gap-5 rounded-2xl border border-line bg-surface p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/30 hover:bg-canvas sm:p-7">
                   <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">

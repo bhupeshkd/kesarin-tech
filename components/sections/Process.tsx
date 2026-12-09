@@ -12,7 +12,7 @@ function iconFor(index: number, total: number): LucideIcon {
 }
 
 /**
- * Our Process — Discovery, Planning, Development, Delivery & Support.
+ * Our Process — Discover, Strategize, Build, Deliver & Improve.
  * Horizontal on desktop, vertical timeline on mobile. The step count comes
  * from the admin (canonically 4), so columns and the connecting line size to it.
  */

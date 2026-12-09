@@ -5,7 +5,7 @@ import { SITE as CONTENT_SITE } from "@/lib/site";
 const HERO_COPY = {
   badge: "SOFTWARE DEVELOPMENT · AI · AUTOMATION",
   subheadline:
-    "From custom software development to intelligent automation, we build practical digital solutions that simplify operations, solve real problems, and help businesses move forward.",
+    "We build intelligent software, AI-powered solutions, and automation systems that help businesses operate smarter, move faster, and grow confidently.",
 } as const;
 import type {
   CaseStudyRow,
@@ -45,10 +45,10 @@ export interface SiteSettings {
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   heroBadge: HERO_COPY.badge,
-  headline: "Engineering Intelligent Software & AI Solutions.",
-  headlineAccent: "Intelligent Software",
+  headline: "Engineering Tomorrow. Building Today.",
+  headlineAccent: "Building Today",
   subheadline: HERO_COPY.subheadline,
-  primaryCtaLabel: "Discuss Your Project",
+  primaryCtaLabel: "Let's Build Something",
   primaryCtaHref: "#contact",
   secondaryCtaLabel: "Explore Our Work",
   secondaryCtaHref: "#work",
@@ -84,14 +84,16 @@ const STALE_BRAND_RE = /bhuv-?tek/i;
 /** Retired-brand addresses that must never be presented publicly. */
 const STALE_EMAIL_RE = /bhuvtek|bhuv-?tek/i;
 /**
- * Copy from the previous positioning that must not reach the public site if
+ * Copy from previous positionings that must not reach the public site if
  * the database still holds it: "founder-led" framing (the brief is
- * company-focused, no founder emphasis) and the old hero headline/CTAs.
- * `supabase/update-brand-positioning.sql` rewrites these rows for good;
- * until it runs, the verified defaults below render instead.
+ * company-focused, no founder emphasis), the old hero headline/CTAs, and
+ * the intermediate "Engineering Intelligent Software & AI Solutions." /
+ * "Discuss Your Project" positioning. `supabase/update-brand-positioning.sql`
+ * rewrites these rows for good; until it runs, the verified defaults below
+ * render instead.
  */
 const SUPERSEDED_COPY_RE =
-  /founder[- ]led|technology built with purpose|built with purpose|start a project|start your project|start a conversation|explore solutions/i;
+  /founder[- ]led|technology built with purpose|built with purpose|start a project|start your project|start a conversation|explore solutions|engineering intelligent software|scale your business|discuss your project|& ai studio|measurable growth/i;
 /** Numeric performance claims (latency, test counts, percentages) that are
  *  not verified measurements — never render them as facts. */
 const UNSUPPORTED_CLAIM_RE =
@@ -111,10 +113,15 @@ function isSupersededCopy(value: string | null | undefined): boolean {
   return SUPERSEDED_COPY_RE.test(v);
 }
 
-/** Pick a DB field, falling back to the verified default when superseded/empty. */
+/**
+ * Pick a DB field, falling back to the verified default when superseded,
+ * stale (retired brand / unverified claims) or empty. Checking staleness
+ * here too is what stops pre-rebrand rows (e.g. a "BhuvTek Technologies"
+ * subheadline) from leaking onto the live site before the migration runs.
+ */
 function trustedCopy(value: string | null | undefined, fallback: string): string {
   const v = (value ?? "").trim();
-  if (!v || isSupersededCopy(v)) return fallback;
+  if (!v || isSupersededCopy(v) || isStalePublicString(v)) return fallback;
   return v;
 }
 
@@ -225,7 +232,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     id: "default-ai-automation",
     title: "AI & Workflow Automation",
     description:
-      "Build intelligent automation systems that eliminate repetitive tasks, connect business tools, and streamline operations.",
+      "Build intelligent workflows, AI-powered assistants, and automated processes that take repetitive work off your team.",
     icon: "bot",
     span: "normal",
     tags: ["AI Assistants", "LLM-Powered Features", "Workflow Automation", "Business Process Automation"],
@@ -236,7 +243,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     id: "default-custom-software",
     title: "Custom Software Development",
     description:
-      "Develop tailored software solutions designed around specific business requirements and workflows.",
+      "Develop scalable, maintainable software tailored to your specific business requirements and workflows.",
     icon: "code",
     span: "normal",
     tags: ["Business Applications", "Custom Dashboards", "Backend Systems", "API Development"],
@@ -247,7 +254,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     id: "default-web-applications",
     title: "Web Applications",
     description:
-      "Build modern, responsive, scalable web applications with clean interfaces and reliable backend architecture.",
+      "Create modern, responsive, user-friendly web applications and digital platforms with clean interfaces.",
     icon: "globe",
     span: "normal",
     tags: ["Business Websites", "Web Applications", "Responsive Interfaces", "CMS & Easy Updates"],
@@ -258,7 +265,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     id: "default-business-integrations",
     title: "Business Integrations",
     description:
-      "Connect APIs, CRMs, databases, and third-party applications to create seamless digital workflows.",
+      "Connect your tools, APIs, CRMs, and business platforms to create efficient, connected systems.",
     icon: "database",
     span: "normal",
     tags: ["CRM Integrations", "API Integrations", "Databases", "Third-Party Services"],
@@ -334,30 +341,30 @@ export const DEFAULT_PROCESS_STEPS: ProcessStepItem[] = [
   {
     id: "default-step-1",
     stepNumber: 1,
-    title: "Discovery",
+    title: "Discover",
     description:
-      "Understand the requirements, business goals, and challenges — and talk honestly about whether we're the right fit.",
+      "Understand the business, requirements, and challenges — what you're trying to solve, and for whom, before talking about technology.",
   },
   {
     id: "default-step-2",
     stepNumber: 2,
-    title: "Planning",
+    title: "Strategize",
     description:
-      "Define the technical approach, scope, and development roadmap before any development begins.",
+      "Define the right technical approach and solution architecture — scope, a sensible first version, and a roadmap before any development begins.",
   },
   {
     id: "default-step-3",
     stepNumber: 3,
-    title: "Development",
+    title: "Build",
     description:
-      "Build, integrate, and test the solution — with progress you can review along the way.",
+      "Develop, integrate, and test the solution — with progress you can review along the way.",
   },
   {
     id: "default-step-4",
     stepNumber: 4,
-    title: "Delivery & Support",
+    title: "Deliver & Improve",
     description:
-      "Deploy the solution and provide agreed post-launch assistance.",
+      "Deploy the solution, gather feedback, and continuously improve it — with agreed post-launch assistance.",
   },
 ];
 
@@ -472,18 +479,19 @@ export async function getCaseStudies(): Promise<CaseStudyItem[]> {
   }
 }
 /**
- * The canonical four-step process (Discovery → Planning → Development →
- * Delivery & Support). The whole site — process section, FAQ, assistant —
+ * The canonical four-step process (Discover → Strategize → Build →
+ * Deliver & Improve). The whole site — process section, FAQ, assistant —
  * describes this same process, so a stored set that doesn't match it
- * (e.g. the old five-step set with a separate Testing/Launch stage) is
- * treated as legacy and the verified defaults render instead, until
+ * (the old five-step set, or the previous Discovery → Planning →
+ * Development → Delivery & Support naming) is treated as legacy and the
+ * verified defaults render instead, until
  * `supabase/update-brand-positioning.sql` rewrites the rows.
  */
 const CANONICAL_STEPS: ReadonlyArray<readonly [string, string]> = [
-  ["discovery", "Understand the requirements, business goals, and challenges"],
-  ["planning", "Define the technical approach, scope, and development roadmap"],
-  ["development", "Build, integrate, and test the solution"],
-  ["delivery & support", "Deploy the solution and provide agreed post-launch assistance"],
+  ["discover", "Understand the business, requirements, and challenges"],
+  ["strategize", "Define the right technical approach and solution architecture"],
+  ["build", "Develop, integrate, and test the solution"],
+  ["deliver & improve", "Deploy the solution, gather feedback, and continuously improve it"],
 ];
 
 function isCanonicalProcess(rows: ProcessStepRow[]): boolean {

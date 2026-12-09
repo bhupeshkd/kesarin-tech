@@ -37,7 +37,7 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
           <AdminField
             label="Headline (H1)"
             htmlFor="f-headline"
-            hint="Full homepage headline. Example: Engineering Intelligent Software & AI Solutions."
+            hint="Full homepage headline. Example: Engineering Tomorrow. Building Today."
           >
             <textarea
               id="f-headline"
@@ -118,7 +118,7 @@ export function SettingsForm({ settings }: { settings: SiteSettings }) {
           <AdminField
             label="Contact Email"
             htmlFor="f-contact-email"
-            hint="e.g. hello@kesarintech.com or bhupeshh.deww@gmail.com"
+            hint="e.g. kesarintech@gmail.com"
           >
             <input
               id="f-contact-email"

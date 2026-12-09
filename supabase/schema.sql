@@ -214,12 +214,12 @@ insert into public.site_settings (
 ) values (
   1,
   'SOFTWARE DEVELOPMENT · AI · AUTOMATION',
-  'Engineering Intelligent Software & AI Solutions.',
-  'Intelligent Software',
-  'From custom software development to intelligent automation, we build practical digital solutions that simplify operations, solve real problems, and help businesses move forward.',
-  'Discuss Your Project', '#contact',
+  'Engineering Tomorrow. Building Today.',
+  'Building Today',
+  'We build intelligent software, AI-powered solutions, and automation systems that help businesses operate smarter, move faster, and grow confidently.',
+  'Let''s Build Something', '#contact',
   'Explore Our Work', '#work',
-  'hello@kesarintech.com',
+  'kesarintech@gmail.com',
   '',                                   -- set your WhatsApp digits here or in /admin
   'India / Global Remote',
   '© 2026 Kesarin Tech. All rights reserved.',
@@ -230,30 +230,30 @@ on conflict (id) do nothing;
 insert into public.services (title, description, span, icon, tags, visual, sort_order, is_active)
 select * from (values
   ('AI & Workflow Automation',
-   'Build intelligent automation systems that eliminate repetitive tasks, connect business tools, and streamline operations.',
+   'Build intelligent workflows, AI-powered assistants, and automated processes that take repetitive work off your team.',
    'normal', 'bot', array['AI Assistants','LLM-Powered Features','Workflow Automation','Business Process Automation'], 'agents', 1, true),
   ('Custom Software Development',
-   'Develop tailored software solutions designed around specific business requirements and workflows.',
+   'Develop scalable, maintainable software tailored to your specific business requirements and workflows.',
    'normal', 'code', array['Business Applications','Custom Dashboards','Backend Systems','API Development'], null, 2, true),
   ('Web Applications',
-   'Build modern, responsive, scalable web applications with clean interfaces and reliable backend architecture.',
+   'Create modern, responsive, user-friendly web applications and digital platforms with clean interfaces.',
    'normal', 'globe', array['Business Websites','Modern Web Applications','Responsive Interfaces','CMS & Easy Updates'], null, 3, true),
   ('Business Integrations',
-   'Connect APIs, CRMs, databases, and third-party applications to create seamless digital workflows.',
+   'Connect your tools, APIs, CRMs, and business platforms to create efficient, connected systems.',
    'normal', 'database', array['CRM Integrations','API Integrations','Databases','Third-Party Services'], 'infra', 4, true)
 ) as v(title, description, span, icon, tags, visual, sort_order, is_active)
 where not exists (select 1 from public.services s where s.title = v.title);
 
 insert into public.process_steps (step_number, title, description, sort_order)
 select * from (values
-  (1, 'Discovery',
-   'Understand the requirements, business goals, and challenges — and talk honestly about whether we are the right fit.', 1),
-  (2, 'Planning',
-   'Define the technical approach, scope, and development roadmap before any development begins.', 2),
-  (3, 'Development',
-   'Build, integrate, and test the solution — with progress you can review along the way.', 3),
-  (4, 'Delivery & Support',
-   'Deploy the solution and provide agreed post-launch assistance.', 4)
+  (1, 'Discover',
+   'Understand the business, requirements, and challenges — what you are trying to solve, and for whom, before talking about technology.', 1),
+  (2, 'Strategize',
+   'Define the right technical approach and solution architecture — scope, a sensible first version, and a roadmap before any development begins.', 2),
+  (3, 'Build',
+   'Develop, integrate, and test the solution — with progress you can review along the way.', 3),
+  (4, 'Deliver & Improve',
+   'Deploy the solution, gather feedback, and continuously improve it — with agreed post-launch assistance.', 4)
 ) as v(step_number, title, description, sort_order)
 where not exists (select 1 from public.process_steps p where p.title = v.title);
 
