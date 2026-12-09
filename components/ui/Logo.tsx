@@ -20,12 +20,12 @@ export function LogoMark({ className = "h-10 w-auto" }: LogoMarkProps) {
   );
 }
 
-/** Full stacked logo (emblem + "The Kesarin Tech" wordmark) exactly as supplied. */
+/** Full stacked logo (emblem + wordmark) exactly as supplied. */
 export function LogoFull({ className = "h-32 w-auto" }: LogoMarkProps) {
   return (
     <>
-      <Image src={logoLight} alt="The Kesarin Tech" className={`${className} dark:hidden`} />
-      <Image src={logoDark} alt="The Kesarin Tech" className={`${className} hidden dark:block`} />
+      <Image src={logoLight} alt="Kesarin Tech" className={`${className} dark:hidden`} />
+      <Image src={logoDark} alt="Kesarin Tech" className={`${className} hidden dark:block`} />
     </>
   );
 }
@@ -39,13 +39,13 @@ type LogoProps = { variant?: "lockup" | "full"; href?: string };
 export function Logo({ variant = "lockup", href = "#top" }: LogoProps) {
   if (variant === "full") {
     return (
-      <a href={href} className="logo-fade inline-block" aria-label="The Kesarin Tech — home">
+      <a href={href} className="logo-fade inline-block" aria-label="Kesarin Tech — home">
         <LogoFull />
       </a>
     );
   }
   return (
-    <a href={href} className="group flex items-center gap-2" aria-label="The Kesarin Tech — home">
+    <a href={href} className="group flex items-center gap-2" aria-label="Kesarin Tech — home">
       <span className="logo-fade">
         <LogoMark className="h-12 w-auto transition-transform duration-300 group-hover:scale-105" />
       </span>

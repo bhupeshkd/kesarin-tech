@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+/** Digits only (ignoring +, spaces and dashes): 7–15 digits, per international numbers. */
+const PHONE_RE = /^\+?[\d\s-]{7,20}$/;
+const phoneDigits = (v: string) => v.replace(/\D/g, "");
 
 type Inquiry = {
   name?: string;
   email?: string;
+  phone?: string;
   company?: string;
   service?: string;
   budget?: string;
@@ -26,13 +30,29 @@ export async function POST(req: Request) {
 
   const name = (data.name ?? "").trim();
   const email = (data.email ?? "").trim();
-  if (name.length < 2 || !EMAIL_RE.test(email) || (data.brief ?? "").length > 2000) {
+  const phone = (data.phone ?? "").trim();
+  const company = (data.company ?? "").trim();
+  const service = (data.service ?? "").trim();
+  const brief = (data.brief ?? "").trim();
+  // Same rules as the form: everything except the budget is required
+  if (
+    name.length < 2 ||
+    !PHONE_RE.test(phone) ||
+    phoneDigits(phone).length < 7 ||
+    phoneDigits(phone).length > 15 ||
+    !EMAIL_RE.test(email) ||
+    company.length < 2 ||
+    !service ||
+    brief.length < 20 ||
+    brief.length > 2000
+  ) {
     return NextResponse.json({ ok: false, error: "Validation failed" }, { status: 422 });
   }
 
   const inquiry = {
     name,
     email,
+    phone: phone.slice(0, 30),
     company: (data.company ?? "").slice(0, 200),
     service: (data.service ?? "").slice(0, 100),
     budget: (data.budget ?? "").slice(0, 50),

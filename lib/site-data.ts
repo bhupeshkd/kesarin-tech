@@ -136,7 +136,8 @@ function trusted(value: string | null | undefined, fallback: string): string {
 function trustedEmail(value: string | null | undefined): string {
   const v = (value ?? "").trim();
   if (!v || STALE_EMAIL_RE.test(v)) return DEFAULT_SETTINGS.contactEmail;
-  return v;
+  // Shown publicly: keep it in the brand's lowercase form (Gmail addresses are case-insensitive)
+  return v.toLowerCase();
 }
 
 /** Footer copyright: keep the DB value, but never a retired-brand line. */
@@ -341,30 +342,30 @@ export const DEFAULT_PROCESS_STEPS: ProcessStepItem[] = [
   {
     id: "default-step-1",
     stepNumber: 1,
-    title: "Discover",
+    title: "Discovery",
     description:
-      "Understand the business, requirements, and challenges — what you're trying to solve, and for whom, before talking about technology.",
+      "Understand the business requirements and challenges — what you're trying to solve, and for whom, before talking about technology.",
   },
   {
     id: "default-step-2",
     stepNumber: 2,
-    title: "Strategize",
+    title: "Planning & Architecture",
     description:
-      "Define the right technical approach and solution architecture — scope, a sensible first version, and a roadmap before any development begins.",
+      "Define the scope, technical approach, and implementation roadmap — agreed with you before any development begins.",
   },
   {
     id: "default-step-3",
     stepNumber: 3,
-    title: "Build",
+    title: "Development",
     description:
-      "Develop, integrate, and test the solution — with progress you can review along the way.",
+      "Build, integrate, and test the solution — with progress you can review along the way.",
   },
   {
     id: "default-step-4",
     stepNumber: 4,
-    title: "Deliver & Improve",
+    title: "Delivery & Improvement",
     description:
-      "Deploy the solution, gather feedback, and continuously improve it — with agreed post-launch assistance.",
+      "Deploy, gather feedback, and provide agreed support — so the solution keeps improving after launch.",
   },
 ];
 
@@ -479,19 +480,19 @@ export async function getCaseStudies(): Promise<CaseStudyItem[]> {
   }
 }
 /**
- * The canonical four-step process (Discover → Strategize → Build →
- * Deliver & Improve). The whole site — process section, FAQ, assistant —
- * describes this same process, so a stored set that doesn't match it
- * (the old five-step set, or the previous Discovery → Planning →
- * Development → Delivery & Support naming) is treated as legacy and the
- * verified defaults render instead, until
- * `supabase/update-brand-positioning.sql` rewrites the rows.
+ * The canonical four-stage process (Discovery → Planning & Architecture →
+ * Development → Delivery & Improvement). The whole site — process section,
+ * FAQ, assistant — describes this same process, so a stored set that doesn't
+ * match it (the old five-step set, or the earlier Discover → Strategize →
+ * Build → Deliver & Improve naming) is treated as legacy and the verified
+ * defaults render instead, until `supabase/update-brand-positioning.sql`
+ * rewrites the rows.
  */
 const CANONICAL_STEPS: ReadonlyArray<readonly [string, string]> = [
-  ["discover", "Understand the business, requirements, and challenges"],
-  ["strategize", "Define the right technical approach and solution architecture"],
-  ["build", "Develop, integrate, and test the solution"],
-  ["deliver & improve", "Deploy the solution, gather feedback, and continuously improve it"],
+  ["discovery", "understand the business requirements and challenges"],
+  ["planning & architecture", "define the scope, technical approach, and implementation roadmap"],
+  ["development", "build, integrate, and test the solution"],
+  ["delivery & improvement", "deploy, gather feedback, and provide agreed support"],
 ];
 
 function isCanonicalProcess(rows: ProcessStepRow[]): boolean {
@@ -535,27 +536,81 @@ export async function getProcessSteps(): Promise<ProcessStepItem[]> {
 export interface TechStackItem {
   id: string;
   name: string;
+  /** One of TECH_GROUPS (or an admin-defined group). */
   category: string;
+  /** Optional short role from /admin (e.g. "High-speed APIs"), shown as a tooltip. */
+  role?: string;
 }
 
+/** The five public stack groups, in display order. */
+export const TECH_GROUPS = [
+  "AI & Automation",
+  "Software Development",
+  "Backend & APIs",
+  "Database & Infrastructure",
+  "Integrations",
+] as const;
+
 export const DEFAULT_TECH_STACK: TechStackItem[] = [
-  { id: "default-tech-1", name: "React", category: "Frontend" },
-  { id: "default-tech-2", name: "Next.js", category: "Frontend" },
-  { id: "default-tech-3", name: "TypeScript", category: "Frontend" },
-  { id: "default-tech-4", name: "Tailwind CSS", category: "Frontend" },
-  { id: "default-tech-5", name: "Python", category: "Backend" },
-  { id: "default-tech-6", name: "Django", category: "Backend" },
-  { id: "default-tech-7", name: "Node.js", category: "Backend" },
-  { id: "default-tech-8", name: "REST APIs", category: "Backend" },
-  { id: "default-tech-9", name: "PostgreSQL", category: "Database" },
-  { id: "default-tech-10", name: "MySQL", category: "Database" },
-  { id: "default-tech-11", name: "SQLite", category: "Database" },
-  { id: "default-tech-12", name: "Supabase", category: "Database" },
-  { id: "default-tech-13", name: "LLM Applications", category: "AI & Automation" },
-  { id: "default-tech-14", name: "AI Agents", category: "AI & Automation" },
-  { id: "default-tech-15", name: "Workflow Automation", category: "AI & Automation" },
-  { id: "default-tech-16", name: "API Integrations", category: "AI & Automation" },
+  { id: "default-tech-1", name: "LLM Applications", category: "AI & Automation" },
+  { id: "default-tech-2", name: "AI Agents", category: "AI & Automation" },
+  { id: "default-tech-3", name: "Workflow Automation", category: "AI & Automation" },
+  { id: "default-tech-4", name: "React", category: "Software Development" },
+  { id: "default-tech-5", name: "Next.js", category: "Software Development" },
+  { id: "default-tech-6", name: "TypeScript", category: "Software Development" },
+  { id: "default-tech-7", name: "Tailwind CSS", category: "Software Development" },
+  { id: "default-tech-8", name: "Python", category: "Backend & APIs" },
+  { id: "default-tech-9", name: "Django", category: "Backend & APIs" },
+  { id: "default-tech-10", name: "Node.js", category: "Backend & APIs" },
+  { id: "default-tech-11", name: "REST APIs", category: "Backend & APIs" },
+  { id: "default-tech-12", name: "PostgreSQL", category: "Database & Infrastructure" },
+  { id: "default-tech-13", name: "MySQL", category: "Database & Infrastructure" },
+  { id: "default-tech-14", name: "SQLite", category: "Database & Infrastructure" },
+  { id: "default-tech-15", name: "Supabase", category: "Database & Infrastructure" },
+  { id: "default-tech-16", name: "API Integrations", category: "Integrations" },
+  { id: "default-tech-17", name: "Webhooks", category: "Integrations" },
 ];
+
+/** Older category names (and admin free-text variants) mapped onto the five groups. */
+const LEGACY_TECH_CATEGORIES: Record<string, string> = {
+  frontend: "Software Development",
+  backend: "Backend & APIs",
+  database: "Database & Infrastructure",
+  "automation & ai": "AI & Automation",
+};
+
+/** Well-known tools, so rows whose category is a free-text role still land in the right group. */
+const TECH_BY_NAME: Array<[RegExp, string]> = [
+  [/integration|webhook|gohighlevel|hubspot|zoho|razorpay|stripe|whatsapp|zapier|make\.com/i, "Integrations"],
+  [/openai|llm|langchain|agent|n8n|automation|\bai\b/i, "AI & Automation"],
+  [/next\.?js|react|typescript|javascript|tailwind|html|css|flutter/i, "Software Development"],
+  [/fastapi|django|flask|node|express|rest|graphql|python/i, "Backend & APIs"],
+  [/postgres|mysql|sqlite|supabase|mongo|redis|docker|vercel|aws|azure|gcp|firebase|linux/i, "Database & Infrastructure"],
+];
+
+/** Free-text roles ("Edge hosting", "Web frontends") mapped by keyword. */
+const TECH_BY_ROLE: Array<[RegExp, string]> = [
+  [/crm|integration|webhook|payment|messag/i, "Integrations"],
+  [/agent|\bai\b|llm|automation|reasoning|model/i, "AI & Automation"],
+  [/api|backend|server/i, "Backend & APIs"],
+  [/data|database|deploy|hosting|infra|cloud|realtime|auth|storage/i, "Database & Infrastructure"],
+  [/front|web|ui|type|code|app/i, "Software Development"],
+];
+
+const GROUP_SET = new Set<string>(TECH_GROUPS.map((g) => g.toLowerCase()));
+
+function techGroup(name: string, category: string | null): string {
+  const raw = (category ?? "").trim();
+  const lower = raw.toLowerCase();
+  // Integration tooling used to sit under AI & Automation; it has its own group now.
+  if (/integration|webhook/i.test(name) && lower !== "integrations") return "Integrations";
+  // An explicit group chosen in /admin wins.
+  if (GROUP_SET.has(lower)) return TECH_GROUPS.find((g) => g.toLowerCase() === lower)!;
+  if (LEGACY_TECH_CATEGORIES[lower]) return LEGACY_TECH_CATEGORIES[lower];
+  for (const [re, group] of TECH_BY_NAME) if (re.test(name)) return group;
+  for (const [re, group] of TECH_BY_ROLE) if (re.test(raw)) return group;
+  return raw || "Software Development";
+}
 
 /** Visible tech-stack badges, ordered. Falls back to defaults. */
 export async function getTechStack(): Promise<TechStackItem[]> {
@@ -576,7 +631,9 @@ export async function getTechStack(): Promise<TechStackItem[]> {
     return rows.map((r) => ({
       id: r.id,
       name: r.name,
-      category: r.category ?? "",
+      category: techGroup(r.name, r.category),
+      // Keep a free-text role ("Edge hosting") as extra detail; group names aren't roles
+      role: r.category && !GROUP_SET.has(r.category.trim().toLowerCase()) ? r.category.trim() : undefined,
     }));
   } catch {
     return DEFAULT_TECH_STACK;

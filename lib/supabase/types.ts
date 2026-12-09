@@ -71,6 +71,8 @@ export interface LeadRow {
   id: string;
   full_name: string;
   work_email: string;
+  /** Visitor's phone number from the inquiry form. Null on pre-migration rows. */
+  phone: string | null;
   company: string | null;
   service_needed: string | null;
   estimated_budget: string | null;

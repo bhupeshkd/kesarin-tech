@@ -38,9 +38,11 @@ export function Navbar() {
     };
   }, []);
 
-  // Scroll-spy: highlight the nav link of the section in the middle band of the viewport
+  // Scroll-spy: highlight the nav link of the section in the middle band of the viewport.
+  // Every section is observed, so sections without a nav link (tech stack, FAQ…) clear
+  // the highlight instead of leaving a stale one.
   useEffect(() => {
-    const sections = NAV_LINKS.map((l) => document.querySelector<HTMLElement>(l.href)).filter(Boolean) as HTMLElement[];
+    const sections = Array.from(document.querySelectorAll<HTMLElement>("#top, main section[id]"));
     if (!sections.length) return;
     const io = new IntersectionObserver(
       (entries) => {

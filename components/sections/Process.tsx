@@ -12,7 +12,8 @@ function iconFor(index: number, total: number): LucideIcon {
 }
 
 /**
- * Our Process — Discover, Strategize, Build, Deliver & Improve.
+ * Our Process — Discovery, Planning & Architecture, Development, Delivery & Improvement.
+ * This is the one detailed description of the process; the FAQ and assistant only reference it.
  * Horizontal on desktop, vertical timeline on mobile. The step count comes
  * from the admin (canonically 4), so columns and the connecting line size to it.
  */

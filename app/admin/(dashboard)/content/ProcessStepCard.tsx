@@ -98,7 +98,7 @@ export function ProcessStepCard({
                   type="text"
                   required
                   defaultValue={step?.title ?? ""}
-                  placeholder="Discover & Audit"
+                  placeholder="Discovery"
                   className={adminInputClasses}
                 />
               </AdminField>

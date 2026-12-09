@@ -113,6 +113,7 @@ create table if not exists public.leads (
   id               uuid primary key default gen_random_uuid(),
   full_name        text not null,
   work_email       text not null,
+  phone            text,
   company          text,
   service_needed   text,
   estimated_budget text,
@@ -121,6 +122,9 @@ create table if not exists public.leads (
                      check (status in ('new', 'contacted', 'proposal', 'closed')),
   created_at       timestamptz not null default now()
 );
+
+-- Fresh installs get the column above; existing databases get it here.
+alter table public.leads add column if not exists phone text;
 
 -- ----------------------------------------------------------------------------
 -- Row Level Security — enabled on every table
@@ -246,14 +250,14 @@ where not exists (select 1 from public.services s where s.title = v.title);
 
 insert into public.process_steps (step_number, title, description, sort_order)
 select * from (values
-  (1, 'Discover',
-   'Understand the business, requirements, and challenges — what you are trying to solve, and for whom, before talking about technology.', 1),
-  (2, 'Strategize',
-   'Define the right technical approach and solution architecture — scope, a sensible first version, and a roadmap before any development begins.', 2),
-  (3, 'Build',
-   'Develop, integrate, and test the solution — with progress you can review along the way.', 3),
-  (4, 'Deliver & Improve',
-   'Deploy the solution, gather feedback, and continuously improve it — with agreed post-launch assistance.', 4)
+  (1, 'Discovery',
+   'Understand the business requirements and challenges — what you''re trying to solve, and for whom, before talking about technology.', 1),
+  (2, 'Planning & Architecture',
+   'Define the scope, technical approach, and implementation roadmap — agreed with you before any development begins.', 2),
+  (3, 'Development',
+   'Build, integrate, and test the solution — with progress you can review along the way.', 3),
+  (4, 'Delivery & Improvement',
+   'Deploy, gather feedback, and provide agreed support — so the solution keeps improving after launch.', 4)
 ) as v(step_number, title, description, sort_order)
 where not exists (select 1 from public.process_steps p where p.title = v.title);
 
@@ -282,22 +286,23 @@ where not exists (select 1 from public.case_studies c where c.title = v.title);
 
 insert into public.tech_stack (name, category, sort_order, is_visible)
 select * from (values
-  ('React',          'Frontend',       1,  true),
-  ('Next.js',        'Frontend',       2,  true),
-  ('TypeScript',     'Frontend',       3,  true),
-  ('Tailwind CSS',   'Frontend',       4,  true),
-  ('Python',         'Backend',        5,  true),
-  ('Django',         'Backend',        6,  true),
-  ('Node.js',        'Backend',        7,  true),
-  ('REST APIs',      'Backend',        8,  true),
-  ('PostgreSQL',     'Database',       9,  true),
-  ('MySQL',          'Database',       10, true),
-  ('SQLite',         'Database',       11, true),
-  ('Supabase',       'Database',       12, true),
-  ('LLM Applications',    'AI & Automation', 13, true),
-  ('AI Agents',           'AI & Automation', 14, true),
-  ('Workflow Automation', 'AI & Automation', 15, true),
-  ('API Integrations',    'AI & Automation', 16, true)
+  ('LLM Applications',    'AI & Automation',           1  , true),
+  ('AI Agents',           'AI & Automation',           2  , true),
+  ('Workflow Automation', 'AI & Automation',           3  , true),
+  ('React',               'Software Development',      4  , true),
+  ('Next.js',             'Software Development',      5  , true),
+  ('TypeScript',          'Software Development',      6  , true),
+  ('Tailwind CSS',        'Software Development',      7  , true),
+  ('Python',              'Backend & APIs',            8  , true),
+  ('Django',              'Backend & APIs',            9  , true),
+  ('Node.js',             'Backend & APIs',            10 , true),
+  ('REST APIs',           'Backend & APIs',            11 , true),
+  ('PostgreSQL',          'Database & Infrastructure', 12 , true),
+  ('MySQL',               'Database & Infrastructure', 13 , true),
+  ('SQLite',              'Database & Infrastructure', 14 , true),
+  ('Supabase',            'Database & Infrastructure', 15 , true),
+  ('API Integrations',    'Integrations',              16 , true),
+  ('Webhooks',            'Integrations',              17 , true)
 ) as v(name, category, sort_order, is_visible)
 where not exists (select 1 from public.tech_stack t where t.name = v.name);
 

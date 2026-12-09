@@ -57,7 +57,7 @@ export function LoginForm({ next }: { next: string }) {
             type="email"
             autoComplete="username"
             required
-            placeholder="you@kesarintech.com"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className={`${adminInputClasses} pl-10`}

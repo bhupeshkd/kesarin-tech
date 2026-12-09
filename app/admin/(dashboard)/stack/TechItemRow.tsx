@@ -59,7 +59,7 @@ export function TechItemRow({
               id="tech-category-new"
               name="category"
               type="text"
-              placeholder="Automation & AI"
+              placeholder="AI & Automation"
               className={adminInputClasses}
             />
           </div>

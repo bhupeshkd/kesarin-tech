@@ -75,6 +75,18 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, typing, open]);
 
+  // Any element marked data-open-assistant (e.g. the assistant project card) opens the chat
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.closest?.("[data-open-assistant]")) {
+        e.preventDefault();
+        setOpen(true);
+      }
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   useEffect(() => {
     const pending = timers.current;
     return () => pending.forEach((t) => window.clearTimeout(t));
@@ -192,7 +204,6 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
           <header className="flex items-center gap-3 bg-navy px-4 py-3.5 text-white dark:bg-surface-2">
             <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white p-1 dark:bg-canvas">
               <LogoMark className="h-8 w-auto" />
-              <span className="pulse-dot absolute -right-0.5 -top-0.5 inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 text-emerald-400" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold">Kesarin Tech Assistant</p>
@@ -312,7 +323,6 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
         ) : (
           <span className="relative">
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
-            <span className="pulse-dot absolute -right-1.5 -top-1.5 inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 text-emerald-400" />
           </span>
         )}
         <span className="hidden sm:inline">{open ? "Close" : "Kesarin Tech Assistant"}</span>

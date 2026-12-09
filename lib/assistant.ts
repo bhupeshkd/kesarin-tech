@@ -174,7 +174,7 @@ export const TOPICS: Topic[] = [
       procedure: 3, "how do you work": 5,
     },
     answer:
-      "We work in four clear steps:\n1. Discover — understanding the business, requirements and challenges\n2. Strategize — the right technical approach and solution architecture\n3. Build — develop, integrate and test, with progress you can review\n4. Deliver & Improve — deploy, gather feedback, and continuously improve it",
+      "We work in four stages:\n1. Discovery — understand your business requirements and challenges\n2. Planning & Architecture — define the scope, technical approach and roadmap\n3. Development — build, integrate and test, with progress you can review\n4. Delivery & Improvement — deploy, gather feedback and provide agreed support",
     actions: [{ type: "section", label: "See our process", href: "#process" }, PROJECT],
     followUps: ["timeline", "pricing", "support"],
   },

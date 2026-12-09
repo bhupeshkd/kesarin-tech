@@ -18,7 +18,7 @@ export const dynamic = "force-static";
 const SECTIONS = [
   {
     h: "Information we collect",
-    p: "When you submit the project inquiry form or contact us, we collect the details you provide: your name, email address, company name, project type, estimated budget, and project description. This site also stores your light/dark theme preference in your browser's local storage.",
+    p: "When you submit the project inquiry form or contact us, we collect the details you provide: your name, email address, phone number, company name, project type, estimated budget, and project description. This site also stores your light/dark theme preference in your browser's local storage.",
   },
   {
     h: "How we use it",

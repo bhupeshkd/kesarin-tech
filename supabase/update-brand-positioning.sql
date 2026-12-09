@@ -7,9 +7,13 @@
 --     subheadline, and both hero CTAs. Email is preserved when deliberately
 --     set; the old-brand Gmail / empty values fall back to the company email.
 --   * Updates the four service descriptions and capability tags.
---   * Replaces the old five-step process with the canonical four-step
---     process (Discover → Strategize → Build → Deliver & Improve).
+--   * Replaces the process steps with the canonical four-stage process
+--     (Discovery → Planning & Architecture → Development →
+--     Delivery & Improvement).
 --   * Refreshes internal-project outcome copy.
+--   * Regroups the tech stack into AI & Automation, Software Development,
+--     Backend & APIs, Database & Infrastructure and Integrations, and adds
+--     Webhooks under Integrations.
 --
 -- NOTE: the site code already falls back to these exact values when it sees
 -- superseded copy in the database, so the live site is correct even before
@@ -33,8 +37,8 @@ set hero_badge          = 'SOFTWARE DEVELOPMENT · AI · AUTOMATION',
     secondary_cta_label = 'Explore Our Work',
     secondary_cta_href  = '#work',
     contact_email       = case
-      when contact_email is null or btrim(contact_email) = '' then 'hello@kesarintech.com'
-      when contact_email ~* 'bhuv-?tek' then 'hello@kesarintech.com'
+      when contact_email is null or btrim(contact_email) = '' then 'kesarintech@gmail.com'
+      when contact_email ~* 'bhuv-?tek' then 'kesarintech@gmail.com'
       else contact_email
     end
 where id = 1;
@@ -63,18 +67,28 @@ where title = 'Business Integrations';
 delete from public.process_steps;
 
 insert into public.process_steps (step_number, title, description, sort_order) values
-  (1, 'Discover',
-   'Understand the business, requirements, and challenges — what you''re trying to solve, and for whom, before talking about technology.', 1),
-  (2, 'Strategize',
-   'Define the right technical approach and solution architecture — scope, a sensible first version, and a roadmap before any development begins.', 2),
-  (3, 'Build',
-   'Develop, integrate, and test the solution — with progress you can review along the way.', 3),
-  (4, 'Deliver & Improve',
-   'Deploy the solution, gather feedback, and continuously improve it — with agreed post-launch assistance.', 4);
+  (1, 'Discovery',
+   'Understand the business requirements and challenges — what you''re trying to solve, and for whom, before talking about technology.', 1),
+  (2, 'Planning & Architecture',
+   'Define the scope, technical approach, and implementation roadmap — agreed with you before any development begins.', 2),
+  (3, 'Development',
+   'Build, integrate, and test the solution — with progress you can review along the way.', 3),
+  (4, 'Delivery & Improvement',
+   'Deploy, gather feedback, and provide agreed support — so the solution keeps improving after launch.', 4);
 
 -- 4. Internal projects — refreshed outcome copy ------------------------------
 update public.case_studies
 set outcome = 'A working example of the quality of engineering we bring to client projects: fast, accessible, and easy to maintain. This is the site you''re browsing — try the assistant and the project inquiry form.'
 where title = 'Kesarin Tech Website & Admin Dashboard';
+
+-- 5. Tech stack — five groups --------------------------------------------
+update public.tech_stack set category = 'Software Development'      where category = 'Frontend';
+update public.tech_stack set category = 'Backend & APIs'            where category = 'Backend';
+update public.tech_stack set category = 'Database & Infrastructure' where category = 'Database';
+update public.tech_stack set category = 'Integrations'              where name in ('API Integrations', 'Webhooks');
+
+insert into public.tech_stack (name, category, sort_order, is_visible)
+select 'Webhooks', 'Integrations', 17, true
+where not exists (select 1 from public.tech_stack where name = 'Webhooks');
 
 commit;

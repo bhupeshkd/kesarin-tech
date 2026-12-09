@@ -28,7 +28,7 @@ set hero_badge          = 'FOUNDER-LED TECHNOLOGY STARTUP',
     secondary_cta_href  = '#contact',
     contact_email       = case
                             when contact_email ilike '%bhuvtek%'
-                            then 'hello@kesarintech.com'
+                            then 'kesarintech@gmail.com'
                             else contact_email
                           end,
     location            = 'India / Global Remote',

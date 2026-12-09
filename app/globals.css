@@ -310,46 +310,11 @@ details > summary::-webkit-details-marker {
   padding-right: 2.5rem;
 }
 
-/* ---------- Coded mockup animations (components/visuals/Mockups.tsx) ---------- */
-.mock-float {
-  animation: mock-float 6s ease-in-out infinite;
-}
-.mock-float-delayed {
-  animation: mock-float 6s ease-in-out -3s infinite;
-}
-@keyframes mock-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-.mock-bar {
-  transform-origin: bottom;
-  animation: mock-bar 3.2s ease-in-out infinite alternate;
-}
-@keyframes mock-bar {
-  from { transform: scaleY(0.55); }
-  to { transform: scaleY(1); }
-}
-.mock-dash {
-  animation: mock-dash 1.4s linear infinite;
-}
-@keyframes mock-dash {
-  to { stroke-dashoffset: -16; }
-}
+/* ---------- Coded mockup animation (components/visuals/Mockups.tsx) ----------
+   Mockups are deliberately static; only the code window's caret blinks. */
 .mock-caret {
   animation: mock-caret 1s steps(1) infinite;
 }
 @keyframes mock-caret {
   50% { opacity: 0; }
-}
-.mock-line {
-  opacity: 0;
-  animation: mock-line 8s ease infinite both;
-}
-@keyframes mock-line {
-  0% { opacity: 0; transform: translateX(-4px); }
-  5%, 88% { opacity: 1; transform: none; }
-  96%, 100% { opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mock-line { opacity: 1; animation: none; }
 }

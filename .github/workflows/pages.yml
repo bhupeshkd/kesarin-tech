@@ -99,6 +99,10 @@ jobs:
             'AI Agents & Workflow'
             'AI & Intelligent Automation'
             'SaaS products'
+            '500+ units'
+            'if configured'
+            'Strategize'
+            'Deliver &amp; Improve'
           )
           for s in "${banned[@]}"; do
             if grep -rFq -- "$s" out/index.html; then
@@ -110,7 +114,8 @@ jobs:
             'Engineering Tomorrow. Building Today.'
             'Let'
             'Explore Our Work'
-            'Deliver &amp; Improve'
+            'Delivery &amp; Improvement'
+            'Internal Project — Demonstration'
             'AI &amp; Workflow Automation'
             'Custom Software Development'
             'Web Applications'

@@ -26,11 +26,11 @@ export const FAQS = [
   },
   {
     q: "How does your development process work?",
-    a: "In four clear steps: 1) Discover — we understand the business, requirements and challenges. 2) Strategize — we define the right technical approach and solution architecture. 3) Build — we develop, integrate and test the solution, with progress you can review. 4) Deliver & Improve — we deploy, gather feedback, and continuously improve it.",
+    a: "We follow one four-stage process: Discovery, Planning & Architecture, Development, and Delivery & Improvement. Each stage is described in the Process section above — you always know which stage your project is in and what comes next.",
   },
   {
     q: "How can I discuss a project with your team?",
-    a: "Use the project inquiry form below, email us, or message us on WhatsApp if configured. Tell us what you're trying to achieve in a few sentences — we'll reply, ask the right questions, and agree next steps with you. No obligation. Have an idea? Let's engineer it together.",
+    a: "Use the project inquiry form below or email us directly. Tell us what you're trying to achieve in a few sentences — we'll reply within 1–2 business days, ask the right questions, and agree next steps with you. No obligation.",
   },
 ];
 

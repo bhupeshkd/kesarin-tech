@@ -1,38 +1,53 @@
 /**
  * Coded product mockups: illustrative UI visuals drawn with HTML/SVG + Tailwind.
  * Zero image downloads, crisp at any DPI, and theme-aware via design tokens.
- * They depict the *kind* of system built, not real client screenshots.
+ * They depict the *kind* of system built, not real client screenshots, and every
+ * project mockup carries a visible "Illustrative · sample data" tag.
  */
 
-import { Bot, CheckCircle2, Mail, MessageCircle, Search, ShoppingBag, Sparkles, Star, User } from "lucide-react";
+import { Bot, Inbox, Mail, MessageSquare, Table2, User, Workflow } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
 /* Shared window chrome                                                */
 /* ------------------------------------------------------------------ */
 
-function WindowChrome({ label, className = "" }: { label?: string; className?: string }) {
+function WindowChrome({ label, note, className = "" }: { label?: string; note?: string; className?: string }) {
   return (
-    <div className={`flex items-center gap-1.5 border-b border-line px-3 py-2 ${className}`}>
+    <div className={`flex min-w-0 items-center gap-1.5 border-b border-line px-3 py-2 ${className}`}>
       <span className="h-2 w-2 rounded-full bg-[#ff5f57]" />
       <span className="h-2 w-2 rounded-full bg-[#febc2e]" />
       <span className="h-2 w-2 rounded-full bg-[#28c840]" />
       {label && (
-        <span className="ml-2 truncate rounded bg-surface px-2 py-0.5 font-mono text-[9px] text-muted">{label}</span>
+        <span className="ml-2 min-w-0 truncate rounded bg-surface px-2 py-0.5 font-mono text-[9px] text-muted">{label}</span>
       )}
+      {note && <SampleTag text={note} />}
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Case 1: AI consultation & CRM tracker dashboard                     */
+/* Shared "illustrative" marker                                        */
+/* ------------------------------------------------------------------ */
+
+/** Title-bar tag so a mockup is never mistaken for a live system or real client data. */
+function SampleTag({ text }: { text: string }) {
+  return (
+    <span className="ml-auto shrink-0 rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-[7.5px] font-semibold uppercase tracking-wider text-muted">
+      {text}
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Project 1: website admin dashboard (inquiry pipeline)               */
 /* ------------------------------------------------------------------ */
 
 const BARS = [38, 52, 44, 66, 58, 74, 88];
 
 export function CrmDashboardMockup() {
   return (
-    <div className="mock-float flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-canvas shadow-2xl shadow-black/10">
-      <WindowChrome label="app.client-tracker.io/dashboard" />
+    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-canvas shadow-2xl shadow-black/10">
+      <WindowChrome label="admin / inquiries" note="Illustrative · sample data" />
       <div className="flex flex-1 gap-2.5 p-3">
         {/* sidebar */}
         <div className="flex w-6 flex-col items-center gap-2 rounded-md bg-surface py-2">
@@ -42,35 +57,35 @@ export function CrmDashboardMockup() {
           ))}
         </div>
         <div className="flex flex-1 flex-col gap-2">
-          {/* KPIs */}
+          {/* feature tiles: what the screen does, not performance figures */}
           <div className="grid grid-cols-3 gap-1.5">
             {[
-              { k: "New inquiries", v: "Inbox" },
-              { k: "Follow-ups", v: "Auto-draft" },
-              { k: "Status tracking", v: "Live", hot: true },
+              { k: "Inquiries", v: "Inbox" },
+              { k: "Pipeline", v: "Stages" },
+              { k: "Content", v: "Editor" },
             ].map((t) => (
               <div key={t.k} className="rounded-md border border-line bg-surface px-2 py-1.5">
                 <p className="truncate text-[8px] text-muted">{t.k}</p>
-                <p className={`font-display text-[13px] font-bold leading-tight ${t.hot ? "text-accent" : "text-ink"}`}>{t.v}</p>
+                <p className="font-display text-[13px] font-bold leading-tight text-ink">{t.v}</p>
               </div>
             ))}
           </div>
-          {/* chart + status */}
+          {/* chart + pipeline */}
           <div className="grid flex-1 grid-cols-[1.3fr_1fr] gap-1.5">
             <div className="flex items-end gap-1 rounded-md border border-line bg-surface px-2 pb-1.5 pt-3">
               {BARS.map((h, i) => (
                 <span
                   key={i}
-                  className={`mock-bar flex-1 rounded-t-sm ${i === BARS.length - 1 ? "bg-accent" : "bg-sky/70"}`}
-                  style={{ height: `${h}%`, animationDelay: `${i * 80}ms` }}
+                  className={`flex-1 rounded-t-sm ${i === BARS.length - 1 ? "bg-accent" : "bg-sky/70"}`}
+                  style={{ height: `${h}%` }}
                 />
               ))}
             </div>
             <div className="flex flex-col gap-1 rounded-md border border-line bg-surface p-1.5">
               {[
-                { n: "A. Sharma", s: "New", c: "bg-sky/15 text-sky" },
-                { n: "R. Iyer", s: "Review", c: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
-                { n: "M. Khan", s: "Booked", c: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+                { n: "Sample lead A", s: "New", c: "bg-sky/15 text-sky" },
+                { n: "Sample lead B", s: "Review", c: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
+                { n: "Sample lead C", s: "Replied", c: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
               ].map((r) => (
                 <div key={r.n} className="flex items-center justify-between gap-1">
                   <span className="flex items-center gap-1 truncate text-[8px] text-ink">
@@ -80,9 +95,6 @@ export function CrmDashboardMockup() {
                   <span className={`rounded px-1 py-px text-[7px] font-semibold ${r.c}`}>{r.s}</span>
                 </div>
               ))}
-              <div className="mt-auto flex items-center gap-1 rounded bg-accent-soft px-1.5 py-1 text-[7px] font-semibold text-accent">
-                <Sparkles className="h-2.5 w-2.5" /> AI drafts replies for review
-              </div>
             </div>
           </div>
         </div>
@@ -92,58 +104,38 @@ export function CrmDashboardMockup() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Case 2: B2B wholesale showroom + qualification bot                  */
+/* Project 2: AI business assistant (the assistant on this site)       */
 /* ------------------------------------------------------------------ */
 
-const PRODUCTS = [
-  "from-orange-300 to-rose-300",
-  "from-sky-300 to-indigo-300",
-  "from-emerald-300 to-teal-300",
-  "from-amber-200 to-orange-300",
-  "from-violet-300 to-fuchsia-300",
-  "from-cyan-200 to-sky-300",
-];
-
-export function ShowroomMockup() {
+export function AssistantMockup() {
   return (
-    <div className="relative h-full w-full">
-      <div className="flex h-full w-[86%] flex-col overflow-hidden rounded-xl border border-line bg-canvas shadow-2xl shadow-black/10">
-        <WindowChrome label="showroom.wholesale.com" />
-        <div className="flex items-center gap-1.5 px-3 pt-2">
-          <div className="flex flex-1 items-center gap-1 rounded-md border border-line bg-surface px-1.5 py-1">
-            <Search className="h-2.5 w-2.5 text-muted" />
-            <span className="h-1 w-12 rounded bg-line" />
-          </div>
-          <ShoppingBag className="h-3 w-3 text-muted" />
-        </div>
-        <div className="grid flex-1 grid-cols-3 gap-1.5 p-3">
-          {PRODUCTS.map((g, i) => (
-            <div key={i} className="flex flex-col overflow-hidden rounded-md border border-line bg-surface">
-              <div className={`flex-1 bg-gradient-to-br ${g} opacity-80`} />
-              <div className="space-y-0.5 px-1 py-1">
-                <span className="block h-1 w-3/4 rounded bg-line" />
-                <span className="block h-1 w-1/3 rounded bg-accent/60" />
-              </div>
-            </div>
-          ))}
-        </div>
+    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-canvas shadow-2xl shadow-black/10">
+      <div className="flex items-center gap-2 border-b border-line px-3 py-2">
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white">
+          <Bot className="h-3 w-3" />
+        </span>
+        <span className="text-[9px] font-bold text-ink">Business Assistant</span>
+        <SampleTag text="Illustrative · sample chat" />
       </div>
-
-      {/* floating qualification bot */}
-      <div className="mock-float-delayed absolute bottom-1 right-0 w-[52%] rounded-xl border border-line bg-canvas p-2 shadow-2xl shadow-black/20">
-        <div className="mb-1.5 flex items-center gap-1.5">
-          <span className="flex h-4 w-4 items-center justify-center rounded-full bg-accent text-white">
-            <Bot className="h-2.5 w-2.5" />
-          </span>
-          <span className="text-[8px] font-bold text-ink">Inquiry Bot</span>
-          <span className="ml-auto h-1.5 w-1.5 rounded-full bg-emerald-500" />
-        </div>
-        <p className="rounded-md rounded-tl-none bg-surface px-1.5 py-1 text-[8px] leading-snug text-ink">
-          Ordering for retail or wholesale? What monthly volume?
+      <div className="flex flex-1 flex-col gap-1.5 px-3 py-2.5">
+        <p className="max-w-[80%] rounded-lg rounded-tl-none bg-surface px-2 py-1.5 text-[8.5px] leading-snug text-ink">
+          Hi! Ask me about services, pricing or timelines.
         </p>
-        <p className="ml-auto mt-1 w-fit rounded-md rounded-tr-none bg-sky/15 px-1.5 py-1 text-[8px] text-ink">500+ units</p>
-        <div className="mt-1.5 flex items-center gap-1 text-[8px] font-semibold text-emerald-600 dark:text-emerald-400">
-          <CheckCircle2 className="h-2.5 w-2.5" /> Qualified · routed to sales
+        <p className="ml-auto max-w-[72%] rounded-lg rounded-tr-none bg-sky/15 px-2 py-1.5 text-[8.5px] leading-snug text-ink">
+          How long does a website take?
+        </p>
+        <p className="max-w-[85%] rounded-lg rounded-tl-none bg-surface px-2 py-1.5 text-[8.5px] leading-snug text-ink">
+          It depends on scope. After a short discovery chat we share an honest timeline.
+        </p>
+        <div className="mt-auto flex flex-wrap gap-1">
+          {["Pricing", "Our process"].map((c) => (
+            <span key={c} className="rounded-full border border-line px-1.5 py-0.5 text-[7.5px] font-semibold text-muted">
+              {c}
+            </span>
+          ))}
+          <span className="flex items-center gap-1 rounded-full bg-accent-soft px-1.5 py-0.5 text-[7.5px] font-semibold text-accent">
+            <MessageSquare className="h-2.5 w-2.5" /> Talk to a person
+          </span>
         </div>
       </div>
     </div>
@@ -151,18 +143,18 @@ export function ShowroomMockup() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Case 3: Multi-agent operations console                              */
+/* Project 3: workflow automation experiment                           */
 /* ------------------------------------------------------------------ */
 
 export function OpsConsoleMockup() {
   const agents = [
-    { x: 58, y: 28, label: "Lead Scoring", icon: Star },
-    { x: 242, y: 28, label: "WhatsApp", icon: MessageCircle },
-    { x: 228, y: 122, label: "Email", icon: Mail },
+    { x: 58, y: 28, label: "Capture form", icon: Inbox },
+    { x: 242, y: 28, label: "Notify team", icon: Mail },
+    { x: 228, y: 122, label: "Update sheet", icon: Table2 },
   ];
   return (
-    <div className="mock-float flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-canvas shadow-2xl shadow-black/10">
-      <WindowChrome label="ops.console / agents" />
+    <div className="relative flex h-full w-full flex-col overflow-hidden rounded-xl border border-line bg-canvas shadow-2xl shadow-black/10">
+      <WindowChrome label="automation / example" note="Illustrative · example flow" />
       <div className="relative flex-1">
         <svg viewBox="0 0 300 150" className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
           {agents.map((a) => (
@@ -172,28 +164,19 @@ export function OpsConsoleMockup() {
               y1="72"
               x2={a.x}
               y2={a.y}
-              className="mock-dash stroke-sky"
+              className="stroke-sky"
               strokeWidth="1.2"
               strokeDasharray="4 4"
             />
           ))}
-          {/* sparkline */}
-          <polyline
-            points="10,140 40,132 70,136 100,124 130,128 160,114 190,118 220,104 250,108 290,92"
-            fill="none"
-            className="stroke-accent"
-            strokeWidth="1.5"
-            opacity="0.5"
-          />
         </svg>
 
-        {/* orchestrator */}
+        {/* trigger / router */}
         <div className="absolute left-1/2 top-[48%] flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
-          <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white shadow-lg shadow-orange-500/40">
-            <span className="absolute inset-0 animate-ping rounded-xl bg-accent/40" />
-            <Bot className="relative h-4.5 w-4.5" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-white shadow-lg shadow-orange-500/30">
+            <Workflow className="h-4.5 w-4.5" />
           </span>
-          <span className="mt-1 rounded bg-surface px-1.5 py-px text-[8px] font-bold text-ink">Orchestrator</span>
+          <span className="mt-1 rounded bg-surface px-1.5 py-px text-[8px] font-bold text-ink">Webhook router</span>
         </div>
 
         {agents.map((a) => (
@@ -206,11 +189,6 @@ export function OpsConsoleMockup() {
             <span className="text-[8px] font-semibold text-ink">{a.label}</span>
           </div>
         ))}
-
-        <div className="absolute bottom-2 left-2 rounded border border-line bg-canvas/90 px-1.5 py-1 font-mono text-[7px] leading-tight text-muted">
-          <p><span className="text-emerald-500">●</span> agents connected</p>
-          <p>example workflow</p>
-        </div>
       </div>
     </div>
   );

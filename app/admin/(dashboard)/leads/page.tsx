@@ -36,7 +36,7 @@ export default async function LeadsPage({
     const term = query.trim().replace(/[%_,()]/g, " ").trim();
     if (term.length > 0) {
       leadsQuery = leadsQuery.or(
-        `full_name.ilike.%${term}%,work_email.ilike.%${term}%,company.ilike.%${term}%`,
+        `full_name.ilike.%${term}%,work_email.ilike.%${term}%,phone.ilike.%${term}%,company.ilike.%${term}%`,
       );
     }
   }

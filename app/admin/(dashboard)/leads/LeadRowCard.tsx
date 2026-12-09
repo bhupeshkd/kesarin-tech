@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Mail, Trash2 } from "lucide-react";
+import { Check, Copy, Mail, Phone, Trash2 } from "lucide-react";
 import type { LeadRow, LeadStatus } from "@/lib/supabase/types";
 import { adminInputClasses } from "@/components/admin/ui";
 
@@ -36,6 +36,7 @@ function leadPlainText(lead: LeadRow): string {
   const lines = [
     `Name: ${lead.full_name}`,
     `Email: ${lead.work_email}`,
+    lead.phone ? `Phone: ${lead.phone}` : null,
     lead.company ? `Company: ${lead.company}` : null,
     lead.service_needed ? `Service: ${lead.service_needed}` : null,
     lead.estimated_budget ? `Budget: ${lead.estimated_budget}` : null,
@@ -89,6 +90,15 @@ export function LeadRowCard({
             <Mail className="h-3.5 w-3.5" aria-hidden="true" />
             {lead.work_email}
           </a>
+          {lead.phone && (
+            <a
+              href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`}
+              className="ml-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:text-accent"
+            >
+              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+              {lead.phone}
+            </a>
+          )}
           <p className="mt-0.5 text-xs text-muted">Received {formatDate(lead.created_at)}</p>
         </div>
 
@@ -131,6 +141,10 @@ export function LeadRowCard({
       </div>
 
       <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
+        <div>
+          <dt className="text-xs font-semibold uppercase tracking-wider text-muted">Phone Number</dt>
+          <dd className="mt-1 text-ink">{lead.phone ?? "—"}</dd>
+        </div>
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wider text-muted">Company / Website</dt>
           <dd className="mt-1 text-ink">{lead.company ?? "—"}</dd>

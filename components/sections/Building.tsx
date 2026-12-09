@@ -1,11 +1,11 @@
-import { AlertTriangle, ArrowUpRight, Boxes, FlaskConical } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Boxes, FlaskConical, MessageSquare } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/ui/Reveal";
-import { CrmDashboardMockup, OpsConsoleMockup, ShowroomMockup } from "@/components/visuals/Mockups";
+import { AssistantMockup, CrmDashboardMockup, OpsConsoleMockup } from "@/components/visuals/Mockups";
 import type { CaseStudyItem } from "@/lib/site-data";
 
 /** One illustrative mockup per card, in display order (entries are editable in /admin). */
-const BUILDING_VISUALS = [CrmDashboardMockup, ShowroomMockup, OpsConsoleMockup];
+const BUILDING_VISUALS = [CrmDashboardMockup, AssistantMockup, OpsConsoleMockup];
 
 /**
  * Project category shown on each card. Projects are real entries (editable in
@@ -14,9 +14,9 @@ const BUILDING_VISUALS = [CrmDashboardMockup, ShowroomMockup, OpsConsoleMockup];
  * Demonstration".
  */
 const CATEGORY_LABELS: Array<{ test: RegExp; label: string }> = [
-  { test: /admin|dashboard|management/i, label: "Business Management Dashboard" },
-  { test: /llm|ai |conversational|assistant|bot/i, label: "AI Business Assistant" },
-  { test: /webhook|automation/i, label: "Workflow Automation System" },
+  { test: /admin|dashboard|management/i, label: "Web Application · Admin Dashboard" },
+  { test: /llm|ai |conversational|assistant|bot/i, label: "AI Assistant" },
+  { test: /webhook|automation/i, label: "Workflow Automation" },
 ];
 
 function categoryFor(title: string, tags: string[], status: string): string {
@@ -30,9 +30,9 @@ function categoryFor(title: string, tags: string[], status: string): string {
 
 /**
  * Project link — labels follow the URL host so we never mislabel. Projects
- * without a genuine external URL fall back to "View Overview" (scrolls to
- * the card's details) rather than a fabricated demo link; the AI assistant
- * prototype additionally points at the live assistant on this page.
+ * without a genuine external URL never get a fabricated demo link: the AI
+ * assistant prototype opens the working assistant on this page, and anything
+ * else offers to discuss a similar build.
  */
 function projectLink(url: string | null): { href: string; label: string } | null {
   if (!url) return null;
@@ -75,7 +75,7 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
             align="left"
             eyebrow="What We're Building"
             title="Exploring Ideas. Building What's Next."
-            subtitle="Kesarin Tech is just getting started, so instead of client case studies we show our own internal projects, prototypes and experiments — engineering demonstrations of how we work, open for you to explore."
+            subtitle="Kesarin Tech is an early-stage company, so instead of client case studies we show our own internal projects, prototypes and experiments — engineering demonstrations of how we work."
           />
           <a href="#contact" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand hover:text-accent">
             Discuss an idea with us <ArrowUpRight className="h-4 w-4" />
@@ -104,7 +104,7 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
               const status = statusLabel(c.metric);
               const link = projectLink(c.projectUrl);
               const category = categoryFor(c.title, c.tags, status);
-              const overviewHref = `#project-${c.id}`;
+              const isAssistant = /assistant|conversational|chatbot/i.test(`${c.title} ${c.tags.join(" ")}`);
               return (
                 <Reveal key={c.id} delay={i * 110}>
                   <article id={`project-${c.id}`} className="theme-fade group flex h-full scroll-mt-28 flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl">
@@ -133,7 +133,7 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
                           </span>
                         ))}
                       </div>
-                      <dl className="mt-6 space-y-5 text-sm">
+                      <dl className="mb-6 mt-6 space-y-5 text-sm">
                         <div className="flex gap-3">
                           <dt className="sr-only">The problem we are exploring</dt>
                           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
@@ -159,7 +159,11 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
                           </dd>
                         </div>
                       </dl>
-                      <div className="mt-auto pt-6">
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-line pt-5">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                          <FlaskConical className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                          Internal Project — Demonstration
+                        </span>
                         {link ? (
                           <a
                             href={link.href}
@@ -170,13 +174,23 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
                           >
                             {link.label} <ArrowUpRight className="h-4 w-4" />
                           </a>
+                        ) : isAssistant ? (
+                          <button
+                            type="button"
+                            data-open-assistant=""
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-accent"
+                            aria-label={`${c.title}: try the assistant on this page`}
+                          >
+                            Try the assistant <MessageSquare className="h-4 w-4" />
+                          </button>
                         ) : (
                           <a
-                            href={overviewHref}
+                            href="#contact"
+                            data-open-project=""
                             className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-accent"
-                            aria-label={`${c.title}: View overview`}
+                            aria-label={`${c.title}: discuss a similar build`}
                           >
-                            View Overview <ArrowUpRight className="h-4 w-4" />
+                            Discuss a similar build <ArrowUpRight className="h-4 w-4" />
                           </a>
                         )}
                       </div>
@@ -190,7 +204,7 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
 
         <p className="mt-8 text-center text-xs text-muted">
           Everything here is an internal project, prototype or experiment built by the Kesarin Tech team — not client
-          work. Mockups are illustrative.
+          work. Mockups are illustrative and use sample data, not real customer data.
         </p>
       </div>
     </section>
