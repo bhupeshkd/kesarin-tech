@@ -1,40 +1,61 @@
-import { ArrowRight, Compass } from "lucide-react";
+import { ArrowRight, Compass, Layers } from "lucide-react";
 import { HeroVisual } from "@/components/three/HeroVisual";
 import type { SiteSettings, TechStackItem } from "@/lib/site-data";
 
 /**
- * News-ticker strip of technology names, pinned to the bottom of the hero.
- * The track contains two identical copies of the list and scrolls left by
- * 50% on a loop (see `.ticker-track` in globals.css). The second copy is
- * decorative and hidden from assistive tech; the ticker pauses on hover /
- * keyboard focus and does not animate under `prefers-reduced-motion`.
+ * Scrolling technology strip pinned to the bottom of the hero, styled to the
+ * site's premium theme: pill badges with soft shadows and a hover lift,
+ * diamond separators, a fixed "Our Toolkit" label chip on the left (like a
+ * news-ticker label, but in brand colours), a gradient accent hairline on
+ * top, and soft edge fades. The track contains two identical copies of the
+ * list and scrolls left by 50% on a loop (see `.ticker-track` in
+ * globals.css). The second copy — and the label chip — are decorative and
+ * hidden from assistive tech; the ticker pauses on hover / keyboard focus
+ * and does not animate under `prefers-reduced-motion`.
  */
 function TechTicker({ items }: { items: TechStackItem[] }) {
   const names = items.map((item) => item.name).filter(Boolean);
   if (names.length === 0) return null;
-  // ~3.5s per item keeps the headline-style crawl readable, not rushed.
+  // ~3.5s per item keeps the scroll readable, not rushed.
   const duration = `${Math.max(18, names.length * 3.5)}s`;
   const sequence = (hidden: boolean) => (
     <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
       {names.map((name, i) => (
-        <li
-          key={`${name}-${i}`}
-          className="flex items-center gap-8 pr-8 font-mono text-xs font-bold uppercase tracking-[0.22em] text-ink/70"
-        >
-          {name}
-          <span className="h-1.5 w-1.5 rotate-45 bg-accent" aria-hidden="true" />
+        <li key={`${name}-${i}`} className="flex shrink-0 items-center">
+          <span className="inline-flex items-center rounded-full border border-line bg-canvas px-4 py-2 font-display text-[13px] font-semibold text-ink shadow-[0_1px_2px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/40 hover:text-accent hover:shadow-card">
+            {name}
+          </span>
+          <span className="mx-5 h-1.5 w-1.5 shrink-0 rotate-45 bg-accent/70" aria-hidden="true" />
         </li>
       ))}
     </ul>
   );
   return (
     <div
-      className="ticker relative overflow-hidden border-t border-line bg-surface/60 py-4 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]"
+      className="ticker relative overflow-hidden border-t border-line bg-gradient-to-b from-surface/70 to-canvas"
       aria-label={`Technologies we work with: ${names.join(", ")}`}
     >
-      <div className="ticker-track flex w-max" style={{ animationDuration: duration }}>
-        {sequence(false)}
-        {sequence(true)}
+      {/* Gradient accent hairline along the top edge */}
+      <div
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/70 to-transparent"
+        aria-hidden="true"
+      />
+      {/* Fixed label chip — stays put while the badges scroll beneath it */}
+      <div
+        className="absolute inset-y-0 left-0 z-10 flex items-center bg-gradient-to-r from-surface via-surface/95 to-transparent pl-4 pr-12 sm:pl-8"
+        aria-hidden="true"
+      >
+        <span className="inline-flex items-center gap-2 rounded-full bg-navy px-3.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-white shadow-card">
+          <Layers className="h-3 w-3 text-accent" />
+          Our Toolkit
+        </span>
+      </div>
+      {/* Scrolling badges (edge-fade mask applies to the track only) */}
+      <div className="overflow-hidden py-4 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+        <div className="ticker-track flex w-max" style={{ animationDuration: duration }}>
+          {sequence(false)}
+          {sequence(true)}
+        </div>
       </div>
     </div>
   );
