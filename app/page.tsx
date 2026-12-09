@@ -52,7 +52,7 @@ export default async function Home() {
     description: settings.subheadline,
     areaServed: "Worldwide",
     address: { "@type": "PostalAddress", addressCountry: "IN" },
-    knowsAbout: ["Custom software development", "AI & workflow automation", "Web applications", "Business integrations", "Next.js", "Python", "PostgreSQL", "Supabase"],
+    knowsAbout: ["Business website development", "Admin panel development", "E-commerce development", "Internal dashboards & business systems", "Business automation & AI solutions", "Next.js", "Python", "PostgreSQL", "Supabase"],
   };
 
   return (

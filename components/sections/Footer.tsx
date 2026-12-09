@@ -23,10 +23,11 @@ const FALLBACK_SETTINGS: SiteSettings = {
 };
 
 const SERVICE_LINKS = [
-  "AI & Workflow Automation",
-  "Custom Software Development",
-  "Web Applications",
-  "Business Integrations",
+  "Business Website Development",
+  "Admin Panel Development",
+  "E-commerce Development",
+  "Internal Dashboards & Business Systems",
+  "Business Automation & AI Solutions",
 ];
 
 export function Footer({ settings = FALLBACK_SETTINGS }: { settings?: SiteSettings }) {
@@ -36,8 +37,8 @@ export function Footer({ settings = FALLBACK_SETTINGS }: { settings?: SiteSettin
         <div>
           <Logo variant="full" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted">
-            Kesarin Tech builds custom software, web applications, and practical AI &amp; workflow automation for
-            growing businesses — with purpose, and in the open.
+            Kesarin Tech builds professional websites, admin panels, e-commerce stores, internal business
+            systems, and practical automation &amp; AI solutions for growing businesses.
           </p>
           <p className="mt-3 text-sm font-semibold text-ink">Engineering Tomorrow. Building Today.</p>
           <ul className="mt-5 space-y-2 text-sm text-muted">

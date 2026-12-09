@@ -52,7 +52,7 @@ export type Topic = {
 export const FOLLOW_UP_LABELS: Partial<Record<TopicId, string>> = {
   services: "What services do you offer?",
   ai: "Can you build AI solutions?",
-  software: "Custom software?",
+  software: "Admin panels & dashboards?",
   web: "Do you build websites?",
   integrations: "Can you connect my tools?",
   pricing: "How much does it cost?",
@@ -87,7 +87,7 @@ export const TOPICS: Topic[] = [
       service: 3, services: 3, offer: 3, provide: 2, "what do you do": 4, "what can you": 3, build: 1, help: 1, kaam: 2, expertise: 2,
     },
     answer:
-      "We focus on four areas:\n• AI & workflow automation — assistants, LLM features and automated workflows\n• Custom software — business apps, dashboards, backends and APIs\n• Web applications — business websites and modern web apps\n• Business integrations — connecting your CRM, messaging, payments and other tools\n\nTell me what you're trying to achieve and I'll point you the right way.",
+      "We build five things:\n• Business websites — corporate, startup, portfolio and landing pages\n• Admin panels — dashboards to manage users, content and data in one place\n• E-commerce stores — catalogues, cart, checkout and payment gateways\n• Internal dashboards & business systems — sales, employee, inventory and analytics tools\n• Automation & AI solutions — CRM/WhatsApp/email automation, AI chatbots and API integrations\n\nTell me what you're trying to achieve and I'll point you the right way.",
     actions: [{ type: "section", label: "See services", href: "#services" }, PROJECT],
     followUps: ["ai", "web", "pricing"],
   },
@@ -107,9 +107,11 @@ export const TOPICS: Topic[] = [
     keywords: {
       software: 3, "custom software": 4, dashboard: 3, dashboards: 3, crm: 2, erp: 3, "internal tool": 3, backend: 3, api: 2,
       apis: 2, portal: 2, system: 2, inventory: 3, billing: 2, management: 2,
+      "admin panel": 5, admin: 4, panel: 3, "internal dashboard": 5, "internal dashboards": 5,
+      employee: 3, employees: 3, sales: 2, analytics: 3, "role management": 4, users: 2,
     },
     answer:
-      "We build custom software around how your business actually works: internal tools, admin dashboards, management systems (inventory, bookings, billing), backends and APIs. You don't need a full spec — we'll help you define a sensible first version and grow it from there.",
+      "Yes. We build custom admin panels (users and roles, content, products and data from one dashboard) and internal business systems (sales/CRM dashboards, employee management, inventory tracking and analytics). Everything is shaped around how your team actually works — you don't need a full spec; we'll help you define a sensible first version.",
     actions: [PROJECT],
     followUps: ["pricing", "timeline", "tech"],
   },
@@ -120,7 +122,7 @@ export const TOPICS: Topic[] = [
       "e commerce": 3, shop: 2, store: 2, portfolio: 1, redesign: 3, seo: 2, wordpress: 2,
     },
     answer:
-      "Yes, we build business websites and web applications: fast, responsive, accessible, and easy for you to update. That ranges from a clean company site or landing page to full web apps with logins, dashboards and payments.",
+      "Yes — business websites (corporate, startup, portfolio, landing pages and service-based sites) that are responsive, fast and easy to update. We also build e-commerce stores with catalogues, cart, checkout and payment gateways. If your site needs an admin panel or automation behind it, we can combine those into the same project.",
     actions: [PROJECT, { type: "section", label: "See services", href: "#services" }],
     followUps: ["pricing", "timeline", "support"],
   },

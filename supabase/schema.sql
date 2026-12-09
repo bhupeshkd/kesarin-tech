@@ -49,7 +49,7 @@ create table if not exists public.services (
   description text not null default '',
   span        text not null default 'normal'
                 check (span in ('normal', 'wide')),
-  icon        text not null default 'layers',   -- bot | code | globe | database | cloud | layers | sparkles | cpu | workflow | smartphone | chart | shield
+  icon        text not null default 'layers',   -- bot | code | globe | database | cloud | layers | sparkles | cpu | workflow | smartphone | chart | shield | layout-dashboard | shopping-cart
   tags        text[] not null default '{}',
   visual      text check (visual is null or visual in ('agents', 'infra')),
   sort_order  integer not null default 0,
@@ -233,18 +233,21 @@ on conflict (id) do nothing;
 
 insert into public.services (title, description, span, icon, tags, visual, sort_order, is_active)
 select * from (values
-  ('AI & Workflow Automation',
-   'Build intelligent workflows, AI-powered assistants, and automated processes that take repetitive work off your team.',
-   'normal', 'bot', array['AI Assistants','LLM-Powered Features','Workflow Automation','Business Process Automation'], 'agents', 1, true),
-  ('Custom Software Development',
-   'Develop scalable, maintainable software tailored to your specific business requirements and workflows.',
-   'normal', 'code', array['Business Applications','Custom Dashboards','Backend Systems','API Development'], null, 2, true),
-  ('Web Applications',
-   'Create modern, responsive, user-friendly web applications and digital platforms with clean interfaces.',
-   'normal', 'globe', array['Business Websites','Modern Web Applications','Responsive Interfaces','CMS & Easy Updates'], null, 3, true),
-  ('Business Integrations',
-   'Connect your tools, APIs, CRMs, and business platforms to create efficient, connected systems.',
-   'normal', 'database', array['CRM Integrations','API Integrations','Databases','Third-Party Services'], 'infra', 4, true)
+  ('Business Website Development',
+   'Professional websites designed to establish your online presence, showcase your business, and turn visitors into potential customers.',
+   'normal', 'globe', array['Corporate & Business Websites','Startup Websites','Portfolio Websites','Landing Pages','Service-Based Business Websites','Responsive Website Redesigns'], null, 1, true),
+  ('Admin Panel Development',
+   'Custom administration systems that help businesses manage their website, application, users, content, and business data from one central dashboard.',
+   'normal', 'layout-dashboard', array['Custom Admin Dashboards','User & Role Management','Content Management Systems','Product & Inventory Management','Data Management','Reporting & Administration Tools'], null, 2, true),
+  ('E-commerce Development',
+   'Feature-rich online stores that help businesses showcase products, manage orders, accept payments, and sell online.',
+   'normal', 'shopping-cart', array['Custom E-commerce Websites','Product Catalogues','Shopping Cart & Checkout','Payment Gateway Integration','Order Management','Inventory Management'], null, 3, true),
+  ('Internal Dashboards & Business Systems',
+   'Purpose-built business applications that help teams organize daily operations, monitor performance, and manage information efficiently.',
+   'normal', 'chart', array['Sales & CRM Dashboards','Employee Management Systems','Inventory Tracking Systems','Business Analytics Dashboards','Internal Management Portals','Custom Business Applications'], null, 4, true),
+  ('Business Automation & AI Solutions',
+   'Intelligent automation systems that connect business tools, automate repetitive tasks, and improve customer communication.',
+   'normal', 'workflow', array['CRM & Lead Management Automation','WhatsApp & Email Automation','AI Chatbots & Assistants','Automated Follow-up Systems','Workflow Automation','API & Third-Party Integrations'], null, 5, true)
 ) as v(title, description, span, icon, tags, visual, sort_order, is_active)
 where not exists (select 1 from public.services s where s.title = v.title);
 

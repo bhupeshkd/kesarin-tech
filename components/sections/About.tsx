@@ -45,8 +45,9 @@ export function About() {
             <div className="mt-6 max-w-2xl space-y-4 text-base leading-relaxed text-muted sm:text-lg">
               <p>
                 <span className="font-semibold text-ink">Kesarin Tech is an early-stage technology company</span>{" "}
-                building software, AI-powered tools and automation for businesses. We combine software engineering
-                with practical AI to solve everyday operational problems.
+                building business websites, admin panels, e-commerce stores, internal systems and practical
+                automation &amp; AI solutions. We combine software engineering with practical AI to solve everyday
+                operational problems.
               </p>
               <p>
                 We&apos;re new, and we say so. Instead of claiming experience we don&apos;t have, we let our work,

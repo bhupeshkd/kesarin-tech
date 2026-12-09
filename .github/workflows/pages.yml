@@ -103,6 +103,12 @@ jobs:
             'if configured'
             'Strategize'
             'Deliver &amp; Improve'
+            'AI &amp; Workflow Automation'
+            'Custom Software Development'
+            'Web Applications'
+            'Business Integrations'
+            'Discuss a project like this'
+            'Four focused areas of work'
           )
           for s in "${banned[@]}"; do
             if grep -rFq -- "$s" out/index.html; then
@@ -116,10 +122,13 @@ jobs:
             'Explore Our Work'
             'Delivery &amp; Improvement'
             'Internal Project — Demonstration'
-            'AI &amp; Workflow Automation'
-            'Custom Software Development'
-            'Web Applications'
-            'Business Integrations'
+            'Solutions Built Around Your Business.'
+            'Business Website Development'
+            'Admin Panel Development'
+            'E-commerce Development'
+            'Internal Dashboards &amp; Business Systems'
+            'Business Automation &amp; AI Solutions'
+            'Discuss This Service'
             'gmail.com'
             '© 2026 Kesarin Tech'
           )

@@ -14,9 +14,9 @@ const BASE = process.env.GITHUB_PAGES === "true" ? "/kesarin-tech" : "";
 
 // Single source for the meta title/description so title, Open Graph and
 // Twitter cards can never drift apart.
-const META_TITLE = "Kesarin Tech | AI Automation & Software Development";
+const META_TITLE = "Kesarin Tech | Websites, Admin Panels, E-commerce & Automation";
 const META_DESCRIPTION =
-  "Kesarin Tech builds intelligent software, AI-powered automation, web applications, and connected digital solutions for modern businesses.";
+  "Kesarin Tech builds business websites, custom admin panels, e-commerce stores, internal dashboards and business automation & AI solutions for modern businesses.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -31,14 +31,13 @@ export const metadata: Metadata = {
   title: META_TITLE,
   description: META_DESCRIPTION,
   keywords: [
-    "AI automation",
-    "software development",
-    "custom software development",
-    "AI-powered solutions",
+    "business website development",
+    "admin panel development",
+    "e-commerce development",
+    "internal dashboards",
+    "business systems",
     "business automation",
-    "web applications",
-    "business integrations",
-    "workflow automation",
+    "AI solutions",
     "India",
   ],
   openGraph: {

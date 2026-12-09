@@ -5,20 +5,32 @@ import { toJsonLd } from "@/lib/json-ld";
 
 export const FAQS = [
   {
-    q: "What services does Kesarin Tech offer?",
-    a: "We focus on four areas: AI & workflow automation (practical AI assistants, LLM-powered features and workflow automation), custom software development (business applications, dashboards, backend systems and APIs), web applications (business websites and modern web apps), and business integrations (connecting CRM, messaging, payments and third-party APIs). The best way to know if we can help is to describe what you need — we'll be straight with you.",
+    q: "What types of websites do you develop?",
+    a: "We develop professional business websites, startup websites, portfolio websites, landing pages, and service-based business websites — responsive on desktop and mobile, and easy to update. If your site needs more than pages, we can connect it to an admin panel, a CRM, or automation as part of the same project.",
   },
   {
-    q: "Does Kesarin Tech work with startups and small businesses?",
-    a: "Yes. As a new company ourselves, we understand starting small. We take on projects sized appropriately for startups and growing businesses, and we're transparent about scope and cost before work begins — no obligation, honest next steps.",
+    q: "Can you build a custom admin panel?",
+    a: "Yes. We build custom administration systems for managing users and roles, website content, products and inventory, and business data from one central dashboard. Every panel is built around your actual workflows — tell us what you need to manage day to day and we'll scope a sensible first version.",
   },
   {
-    q: "Can you build custom software?",
-    a: "Yes — that's exactly how we like to work. You don't need a finished specification. Bring the problem you're trying to solve, even in rough words, and we'll help you think through scope, feasibility and a sensible first version.",
+    q: "Do you develop e-commerce stores?",
+    a: "Yes. We build online stores with product catalogues, shopping cart and checkout, payment gateway integration, order management, and inventory management. Share what you plan to sell and how you handle fulfilment, and we'll be straight about what a first version should include.",
   },
   {
-    q: "Do you provide AI automation solutions?",
-    a: "Yes, within sensible limits. We build AI assistants, LLM-powered features and workflow automations grounded in your own information, with human oversight where accuracy matters. We're honest about what AI can and can't reliably do, and we won't promise magic.",
+    q: "Can you create internal dashboards for businesses?",
+    a: "Yes. We build internal dashboards and business systems for sales and CRM tracking, employee management, inventory tracking, and business analytics — purpose-built around how your team actually works, so daily operations and performance monitoring take less manual effort.",
+  },
+  {
+    q: "Do you provide WhatsApp and CRM automation?",
+    a: "Yes. We build automation that connects your tools — for example capturing website enquiries into a CRM, automated follow-ups, and WhatsApp or email notifications — along with AI chatbots and assistants grounded in your own information. We're honest about what automation and AI can and can't reliably do, and keep a human in the loop where accuracy matters.",
+  },
+  {
+    q: "Can multiple services be combined into one project?",
+    a: "Yes. Many projects combine services — for example a business website with an admin panel, an online store with inventory management, or a website connected to a CRM with automated follow-ups. These are project combinations we scope together for your business, not pre-set packages.",
+  },
+  {
+    q: "Can you build a solution based on my business requirements?",
+    a: "Yes — that's exactly how we like to work. You don't need a finished specification. Bring the problem you're trying to solve, even in rough words, and we'll help you think through scope, feasibility, and a sensible first version before any development begins.",
   },
   {
     q: "Do you provide ongoing maintenance?",

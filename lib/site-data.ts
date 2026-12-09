@@ -230,58 +230,105 @@ export interface ServiceItem {
 
 export const DEFAULT_SERVICES: ServiceItem[] = [
   {
-    id: "default-ai-automation",
-    title: "AI & Workflow Automation",
+    id: "default-business-website",
+    title: "Business Website Development",
     description:
-      "Build intelligent workflows, AI-powered assistants, and automated processes that take repetitive work off your team.",
-    icon: "bot",
-    span: "normal",
-    tags: ["AI Assistants", "LLM-Powered Features", "Workflow Automation", "Business Process Automation"],
-    visual: "agents",
-    isActive: true,
-  },
-  {
-    id: "default-custom-software",
-    title: "Custom Software Development",
-    description:
-      "Develop scalable, maintainable software tailored to your specific business requirements and workflows.",
-    icon: "code",
-    span: "normal",
-    tags: ["Business Applications", "Custom Dashboards", "Backend Systems", "API Development"],
-    visual: null,
-    isActive: true,
-  },
-  {
-    id: "default-web-applications",
-    title: "Web Applications",
-    description:
-      "Create modern, responsive, user-friendly web applications and digital platforms with clean interfaces.",
+      "Professional websites designed to establish your online presence, showcase your business, and turn visitors into potential customers.",
     icon: "globe",
     span: "normal",
-    tags: ["Business Websites", "Web Applications", "Responsive Interfaces", "CMS & Easy Updates"],
+    tags: [
+      "Corporate & Business Websites",
+      "Startup Websites",
+      "Portfolio Websites",
+      "Landing Pages",
+      "Service-Based Business Websites",
+      "Responsive Website Redesigns",
+    ],
     visual: null,
     isActive: true,
   },
   {
-    id: "default-business-integrations",
-    title: "Business Integrations",
+    id: "default-admin-panel",
+    title: "Admin Panel Development",
     description:
-      "Connect your tools, APIs, CRMs, and business platforms to create efficient, connected systems.",
-    icon: "database",
+      "Custom administration systems that help businesses manage their website, application, users, content, and business data from one central dashboard.",
+    icon: "layout-dashboard",
     span: "normal",
-    tags: ["CRM Integrations", "API Integrations", "Databases", "Third-Party Services"],
-    visual: "infra",
+    tags: [
+      "Custom Admin Dashboards",
+      "User & Role Management",
+      "Content Management Systems",
+      "Product & Inventory Management",
+      "Data Management",
+      "Reporting & Administration Tools",
+    ],
+    visual: null,
+    isActive: true,
+  },
+  {
+    id: "default-ecommerce",
+    title: "E-commerce Development",
+    description:
+      "Feature-rich online stores that help businesses showcase products, manage orders, accept payments, and sell online.",
+    icon: "shopping-cart",
+    span: "normal",
+    tags: [
+      "Custom E-commerce Websites",
+      "Product Catalogues",
+      "Shopping Cart & Checkout",
+      "Payment Gateway Integration",
+      "Order Management",
+      "Inventory Management",
+    ],
+    visual: null,
+    isActive: true,
+  },
+  {
+    id: "default-internal-systems",
+    title: "Internal Dashboards & Business Systems",
+    description:
+      "Purpose-built business applications that help teams organize daily operations, monitor performance, and manage information efficiently.",
+    icon: "chart",
+    span: "normal",
+    tags: [
+      "Sales & CRM Dashboards",
+      "Employee Management Systems",
+      "Inventory Tracking Systems",
+      "Business Analytics Dashboards",
+      "Internal Management Portals",
+      "Custom Business Applications",
+    ],
+    visual: null,
+    isActive: true,
+  },
+  {
+    id: "default-automation-ai",
+    title: "Business Automation & AI Solutions",
+    description:
+      "Intelligent automation systems that connect business tools, automate repetitive tasks, and improve customer communication.",
+    icon: "workflow",
+    span: "normal",
+    tags: [
+      "CRM & Lead Management Automation",
+      "WhatsApp & Email Automation",
+      "AI Chatbots & Assistants",
+      "Automated Follow-up Systems",
+      "Workflow Automation",
+      "API & Third-Party Integrations",
+    ],
+    visual: null,
     isActive: true,
   },
 ];
 
 /**
- * Legacy service titles from the pre-rebrand database. When a stored row
- * still carries one of these (or its description contains retired-brand
- * text / unverified numeric claims), the whole row is untrusted and the
- * verified defaults render instead. Current titles ("AI & Workflow
- * Automation", "Custom Software Development", "Web Applications",
- * "Business Integrations") pass through untouched.
+ * Legacy service titles from earlier positionings. When a stored row still
+ * carries one of these (or its description contains retired-brand text /
+ * unverified numeric claims), the whole row is untrusted and the verified
+ * defaults render instead. The current five titles (Business Website
+ * Development, Admin Panel Development, E-commerce Development, Internal
+ * Dashboards & Business Systems, Business Automation & AI Solutions) pass
+ * through untouched.
  */
 const LEGACY_SERVICE_TITLES = new Set([
   "ai & intelligent automation",
@@ -291,6 +338,11 @@ const LEGACY_SERVICE_TITLES = new Set([
   "cloud, databases & system integrations",
   "business technology solutions",
   "web development",
+  // Superseded by the five-service structure (2026 services restructure):
+  "ai & workflow automation",
+  "custom software development",
+  "web applications",
+  "business integrations",
 ]);
 
 function isTrustedServiceRow(r: ServiceRow): boolean {
@@ -301,7 +353,7 @@ function isTrustedServiceRow(r: ServiceRow): boolean {
   return true;
 }
 
-/** Active services, ordered for the bento grid. Falls back to defaults. */
+/** Active services, ordered. Falls back to defaults. */
 export async function getServices(): Promise<ServiceItem[]> {
   if (!isSupabaseConfigured()) return DEFAULT_SERVICES;
   try {
@@ -313,10 +365,10 @@ export async function getServices(): Promise<ServiceItem[]> {
       .order("sort_order", { ascending: true });
     if (error || !data || data.length === 0) return DEFAULT_SERVICES;
     const rows = data as ServiceRow[];
-    // Any stale row poisons the set: render the verified four instead of
+    // Any stale row poisons the set: render the verified five instead of
     // mixing new copy with legacy titles/claims.
     if (rows.some((r) => !isTrustedServiceRow(r))) return DEFAULT_SERVICES;
-    return rows.slice(0, 4).map((r) => ({
+    return rows.slice(0, 5).map((r) => ({
       id: r.id,
       title: r.title,
       description: r.description,

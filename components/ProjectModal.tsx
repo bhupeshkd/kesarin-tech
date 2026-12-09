@@ -2,9 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { ProjectInquiryForm } from "@/components/ProjectInquiryForm";
+import { PRESELECT_SERVICE_EVENT, ProjectInquiryForm } from "@/components/ProjectInquiryForm";
 
 const OPEN_EVENT = "kesarin:open-project";
+
+/** Dispatch the preselected service to every mounted inquiry form (modal + section). */
+export function preselectService(service: string | null | undefined) {
+  const value = (service ?? "").trim();
+  if (!value) return;
+  window.dispatchEvent(new CustomEvent(PRESELECT_SERVICE_EVENT, { detail: value }));
+}
 
 /** Open the project inquiry popup from any client component. */
 export function openProjectModal() {
@@ -15,6 +22,7 @@ export function openProjectModal() {
  * Popup version of the project inquiry form. Mount it once per page. Any link or button
  * with a `data-open-project` attribute opens it instead of following its href, so server
  * components only add the attribute, and the href (e.g. "#contact") still works without JS.
+ * A `data-service` attribute on the trigger preselects that service in the form.
  */
 export function ProjectModal({ contactEmail }: { contactEmail: string }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -33,6 +41,13 @@ export function ProjectModal({ contactEmail }: { contactEmail: string }) {
     document.documentElement.style.overflow = "hidden";
   }, []);
 
+  // Service CTAs preselect their service before opening: the event reaches
+  // every mounted form (modal + section), so whichever the visitor sees is set.
+  const openWithService = useCallback((service: string | null) => {
+    preselectService(service);
+    open();
+  }, [open]);
+
   // Restore page scrolling. Called directly as well as from the dialog's close/cancel events,
   // because Chrome does not always fire "close" when the dialog is closed from script.
   const unlockScroll = useCallback(() => {
@@ -50,7 +65,7 @@ export function ProjectModal({ contactEmail }: { contactEmail: string }) {
       const trigger = (e.target as Element | null)?.closest?.("[data-open-project]");
       if (!trigger) return;
       e.preventDefault();
-      open();
+      openWithService(trigger.getAttribute("data-service"));
     };
     document.addEventListener("click", onClick);
     window.addEventListener(OPEN_EVENT, open);
@@ -58,7 +73,7 @@ export function ProjectModal({ contactEmail }: { contactEmail: string }) {
       document.removeEventListener("click", onClick);
       window.removeEventListener(OPEN_EVENT, open);
     };
-  }, [open]);
+  }, [openWithService]);
 
   return (
     <dialog

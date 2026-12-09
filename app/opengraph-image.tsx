@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "Kesarin Tech | AI Automation & Software Development";
+export const alt = "Kesarin Tech | Websites, Admin Panels, E-commerce & Automation";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 // Fully static (build-time rendered) — also required for `output: "export"`.
@@ -56,7 +56,7 @@ export default function OpengraphImage() {
             Engineering Tomorrow. Building Today.
           </div>
           <div style={{ marginTop: 28, fontSize: 24, color: "#94a3b8", lineHeight: 1.4 }}>
-            Custom software · Web applications · AI &amp; workflow automation
+            Websites · Admin panels · E-commerce · Dashboards · Automation &amp; AI
           </div>
         </div>
 

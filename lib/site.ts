@@ -28,10 +28,11 @@ export const NAV_LINKS = [
 
 /** Project-type options in the inquiry form (stored in leads.service_needed). */
 export const SERVICE_OPTIONS = [
-  "AI & Workflow Automation",
-  "Custom Software Development",
-  "Web Applications",
-  "Business Integrations",
+  "Business Website Development",
+  "Admin Panel Development",
+  "E-commerce Development",
+  "Internal Dashboards & Business Systems",
+  "Business Automation & AI Solutions",
   "Something Else / Not Sure Yet",
 ] as const;
 

@@ -1,17 +1,27 @@
+import type { ComponentType } from "react";
 import {
   ArrowRight,
+  BarChart3,
   Bot,
+  Check,
   Code2,
   Database,
   Globe,
-  MessageSquareText,
-  Mic,
+  LayoutDashboard,
+  ShoppingCart,
+  Sparkles,
   Workflow,
   type LucideIcon,
 } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/ui/Reveal";
-import { CodeWindowVisual } from "@/components/visuals/Mockups";
+import {
+  AdminPanelVisual,
+  AutomationFlowVisual,
+  BusinessWebsiteVisual,
+  InternalDashboardVisual,
+  StorefrontVisual,
+} from "@/components/visuals/Mockups";
 import type { ServiceItem } from "@/lib/site-data";
 
 /** Maps the `icon` key stored in the DB (editable in /admin) to a Lucide icon. */
@@ -20,67 +30,64 @@ const ICONS: Record<string, LucideIcon> = {
   code: Code2,
   globe: Globe,
   database: Database,
+  "layout-dashboard": LayoutDashboard,
+  "shopping-cart": ShoppingCart,
+  chart: BarChart3,
+  workflow: Workflow,
+  sparkles: Sparkles,
 };
 
-const CAPABILITIES: Record<string, string[]> = {
-  bot: ["AI Assistants", "LLM-Powered Features", "Workflow Automation", "Business Process Automation"],
-  code: ["Business Applications", "Custom Dashboards", "Backend Systems", "API Development"],
-  globe: ["Business Websites", "Modern Web Applications", "Responsive Interfaces", "CMS & Easy Updates"],
-  database: ["CRM Integrations", "API Integrations", "Databases", "Third-Party Services"],
+/** Illustrative interface visual per service title (falls back to icon key). */
+const VISUALS_BY_TITLE: Record<string, ComponentType> = {
+  "Business Website Development": BusinessWebsiteVisual,
+  "Admin Panel Development": AdminPanelVisual,
+  "E-commerce Development": StorefrontVisual,
+  "Internal Dashboards & Business Systems": InternalDashboardVisual,
+  "Business Automation & AI Solutions": AutomationFlowVisual,
 };
 
-/** Secondary capabilities — mentioned honestly, not sold as headline services. */
-const ALSO_CAPABLE = [
-  "Internal tools & admin dashboards",
-  "Payment & WhatsApp integrations",
-  "Database design & migration",
-  "Ongoing maintenance & support",
-  "Technical consulting",
-  "SEO fundamentals & accessibility",
-];
+const VISUALS_BY_ICON: Record<string, ComponentType> = {
+  globe: BusinessWebsiteVisual,
+  "layout-dashboard": AdminPanelVisual,
+  "shopping-cart": StorefrontVisual,
+  chart: InternalDashboardVisual,
+  workflow: AutomationFlowVisual,
+  bot: AutomationFlowVisual,
+};
 
 function iconFor(key: string): LucideIcon {
   return ICONS[(key ?? "").toLowerCase()] ?? Code2;
 }
 
-function AgentFlow() {
-  const steps = [
-    { icon: MessageSquareText, label: "Customer message" },
-    { icon: Bot, label: "AI understands" },
-    { icon: Workflow, label: "Workflow runs" },
-    { icon: Mic, label: "Human follows up" },
-  ];
-  return (
-    <div className="mt-7 flex flex-wrap items-center gap-2" aria-hidden="true">
-      {steps.map((s, i) => (
-        <div key={s.label} className="flex items-center gap-2">
-          <div className="flex items-center gap-2 rounded-lg border border-line bg-canvas px-3 py-2 text-xs font-medium text-ink">
-            <s.icon className={`h-3.5 w-3.5 ${i === 1 ? "text-accent" : "text-brand"}`} />
-            {s.label}
-          </div>
-          {i < steps.length - 1 && <span className="h-px w-4 bg-gradient-to-r from-brand/50 to-accent/70" />}
-        </div>
-      ))}
-    </div>
-  );
+function visualFor(s: ServiceItem): ComponentType | null {
+  return VISUALS_BY_TITLE[s.title] ?? VISUALS_BY_ICON[(s.icon ?? "").toLowerCase()] ?? null;
 }
 
-function InfraFlow() {
-  const nodes = ["CRM", "Database", "Webhooks", "External APIs"];
-  return (
-    <div className="mt-7 grid grid-cols-2 gap-2" aria-hidden="true">
-      {nodes.map((n, i) => (
-        <div key={n} className="rounded-lg border border-line bg-canvas px-3 py-2.5">
-          <div className="flex items-center gap-1.5">
-            <span className={`h-1.5 w-1.5 rounded-full ${i % 2 ? "bg-accent" : "bg-sky"}`} />
-            <span className="font-mono text-[11px] text-muted">node_{String(i + 1).padStart(2, "0")}</span>
-          </div>
-          <p className="mt-1 text-xs font-semibold text-ink">{n}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
+/** Example project combinations — possibilities to scope together, not packages. */
+const COMBINATIONS = [
+  {
+    title: "Business Website + Admin Panel",
+    text: "Manage website content, enquiries, and business information from one place.",
+  },
+  {
+    title: "E-commerce + Inventory Management",
+    text: "Manage products, orders, stock, and customer information through connected systems.",
+  },
+  {
+    title: "Website + CRM + Automation",
+    text: "Capture enquiries, organize leads, automate follow-ups, and manage customer communication.",
+  },
+];
+
+/** Supporting capabilities that can be included in a project where they fit. */
+const ADDITIONAL_CAPABILITIES = [
+  "Database Design & Management",
+  "API Development & Integrations",
+  "Payment Gateway Integration",
+  "Third-Party Software Integration",
+  "Website Maintenance & Support",
+  "Technical Consulting",
+];
 
 export function Services({ services }: { services: ServiceItem[] }) {
   return (
@@ -89,39 +96,56 @@ export function Services({ services }: { services: ServiceItem[] }) {
         <Reveal>
           <SectionHeader
             eyebrow="What We Do"
-            title="Software, AI & Automation Services"
-            subtitle="Four focused areas of work. We take on a small number of projects at a time and build them properly — starting with your idea, whatever stage it's at."
+            title="Solutions Built Around Your Business."
+            subtitle="From professional websites and custom management systems to e-commerce platforms and intelligent automation, we build practical digital solutions that help businesses operate and grow."
           />
         </Reveal>
 
-        <div className="mt-14 grid gap-5 md:grid-cols-2">
+        <div className="mt-14 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {services.map((s, idx) => {
             const Icon = iconFor(s.icon);
-            const capabilities = CAPABILITIES[(s.icon ?? "").toLowerCase()] ?? s.tags;
+            const Visual = visualFor(s);
+            const offerings = s.tags ?? [];
             return (
-              <Reveal key={s.id} delay={(idx % 2) * 90}>
-                <article className="theme-fade group relative h-full overflow-hidden rounded-2xl border border-line bg-canvas p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl sm:p-8">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-brand-soft text-brand transition-colors group-hover:border-accent/40 group-hover:text-accent">
-                    <Icon className="h-6 w-6" />
+              <Reveal key={s.id} delay={(idx % 3) * 90} className={idx === services.length - 1 ? "md:col-span-2 xl:col-span-1" : ""}>
+                <article className="theme-fade group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas p-7 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl sm:p-8">
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand/30 to-transparent" aria-hidden="true" />
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-brand-soft text-brand transition-colors group-hover:border-accent/40 group-hover:text-accent">
+                      <Icon className="h-6 w-6" />
+                    </div>
+                    <span className="font-mono text-xs font-bold tracking-[0.18em] text-muted">
+                      SERVICE {String(idx + 1).padStart(2, "0")}
+                    </span>
                   </div>
                   <h3 className="mt-6 font-display text-xl font-bold tracking-tight text-ink">{s.title}</h3>
                   <p className="mt-3 text-[15px] leading-relaxed text-muted">{s.description}</p>
-                  {s.visual === "agents" && <AgentFlow />}
-                  {s.visual === "infra" && <InfraFlow />}
-                  {!s.visual && (s.icon ?? "").toLowerCase() === "code" && <CodeWindowVisual />}
-                  {capabilities.length > 0 && (
-                    <ul className="mt-6 flex flex-wrap gap-2" aria-label="Capabilities">
-                      {capabilities.map((chip) => (
-                        <li key={chip} className="rounded-md bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-muted">
-                          {chip}
+                  {Visual && (
+                    <div className="mt-6">
+                      <Visual />
+                    </div>
+                  )}
+                  {offerings.length > 0 && (
+                    <ul className="mt-6 space-y-2" aria-label={`${s.title} offerings`}>
+                      {offerings.map((o) => (
+                        <li key={o} className="flex items-start gap-2.5 text-sm text-ink">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                          <span>{o}</span>
                         </li>
                       ))}
                     </ul>
                   )}
-                  <a href="#contact" className="group/link mt-7 inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-accent">
-                    Discuss a project like this
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover/link:translate-x-0.5" />
-                  </a>
+                  <div className="mt-auto pt-7">
+                    <a
+                      href="#contact"
+                      data-service={s.title}
+                      className="group/link inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-accent"
+                      aria-label={`Discuss ${s.title} with Kesarin Tech`}
+                    >
+                      Discuss This Service
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover/link:translate-x-0.5" />
+                    </a>
+                  </div>
                 </article>
               </Reveal>
             );
@@ -129,18 +153,39 @@ export function Services({ services }: { services: ServiceItem[] }) {
         </div>
 
         <Reveal delay={120}>
+          <div className="theme-fade mt-10 rounded-2xl border border-line bg-canvas p-6 sm:p-8">
+            <h3 className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">More Than Individual Services</h3>
+            <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-muted">
+              Your business may need more than one solution. We can combine websites, admin panels, e-commerce systems,
+              dashboards, and automation into one connected digital ecosystem.
+            </p>
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {COMBINATIONS.map((c, i) => (
+                <div key={c.title} className="rounded-xl border border-line bg-surface p-5">
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">
+                    Combination {String.fromCharCode(65 + i)}
+                  </p>
+                  <h4 className="mt-2 font-display text-base font-bold text-ink">{c.title}</h4>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{c.text}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-xs leading-relaxed text-muted">
+              These are example project combinations, not packaged products — scope and pricing depend on your
+              business requirements.
+            </p>
+          </div>
+        </Reveal>
+
+        <Reveal delay={160}>
           <div className="theme-fade mt-6 rounded-2xl border border-line bg-canvas p-6 sm:p-7">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">Also within reach</p>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">Additional Capabilities</p>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-              Beyond our four focus areas, we regularly help with the practical work around a build. If your project
-              needs something here, ask — we&apos;ll be straight about whether we can deliver it well.
+              Practical supporting work we can include in a project where it fits your requirements.
             </p>
             <ul className="mt-4 flex flex-wrap gap-2">
-              {ALSO_CAPABLE.map((cap) => (
-                <li
-                  key={cap}
-                  className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] font-medium text-ink"
-                >
+              {ADDITIONAL_CAPABILITIES.map((cap) => (
+                <li key={cap} className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-[13px] font-medium text-ink">
                   {cap}
                 </li>
               ))}

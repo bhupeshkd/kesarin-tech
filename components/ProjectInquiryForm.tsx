@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Loader2, Mail, RotateCcw, Send } from "lucide-react";
 import { BUDGET_OPTIONS, SERVICE_OPTIONS } from "@/lib/site";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+
+/** Custom event a service CTA dispatches to preselect its service in every mounted form. */
+export const PRESELECT_SERVICE_EVENT = "kesarin:preselect-service";
 
 type FormState = {
   name: string;
@@ -58,6 +61,19 @@ export function ProjectInquiryForm({ contactEmail, idPrefix = "field", onClose }
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState<Partial<Record<keyof FormState, boolean>>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+
+  // Service CTAs (e.g. "Discuss This Service") preselect the matching service
+  // in every mounted form instance — section form and modal form alike.
+  useEffect(() => {
+    const onPreselect = (e: Event) => {
+      const service = (e as CustomEvent<string>).detail?.trim();
+      if (!service || !(SERVICE_OPTIONS as readonly string[]).includes(service)) return;
+      setValues((v) => (v.service === service ? v : { ...v, service }));
+      setTouched((t) => (t.service ? { ...t, service: false } : t));
+    };
+    window.addEventListener(PRESELECT_SERVICE_EVENT, onPreselect);
+    return () => window.removeEventListener(PRESELECT_SERVICE_EVENT, onPreselect);
+  }, []);
 
   const update = (key: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const next = { ...values, [key]: e.target.value };

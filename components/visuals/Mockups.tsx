@@ -5,7 +5,22 @@
  * project mockup carries a visible "Illustrative · sample data" tag.
  */
 
-import { Bot, Inbox, Mail, MessageSquare, Table2, User, Workflow } from "lucide-react";
+import {
+  BarChart3,
+  Bot,
+  Check,
+  CreditCard,
+  Inbox,
+  Mail,
+  MessageCircle,
+  MessageSquare,
+  Search,
+  ShoppingCart,
+  Table2,
+  User,
+  Users,
+  Workflow,
+} from "lucide-react";
 
 /* ------------------------------------------------------------------ */
 /* Shared window chrome                                                */
@@ -223,3 +238,233 @@ export function CodeWindowVisual() {
     </div>
   );
 }
+
+/* Service visuals (Services section — illustrative, sample content) */
+function ServiceFrame({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-line bg-canvas" aria-hidden="true">
+      <WindowChrome label={label} note="Illustrative · sample data" />
+      {children}
+    </div>
+  );
+}
+
+/** 01 — Business website: responsive browser + phone preview. */
+export function BusinessWebsiteVisual() {
+  return (
+    <ServiceFrame label="yourbusiness.com">
+      <div className="relative bg-surface px-3 py-3">
+        <div className="overflow-hidden rounded-lg border border-line bg-canvas">
+          <div className="flex items-center gap-1.5 border-b border-line px-2.5 py-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-line" />
+            <span className="h-1.5 w-1.5 rounded-full bg-line" />
+            <span className="h-1.5 w-1.5 rounded-full bg-line" />
+            <span className="ml-2 hidden items-center gap-1 truncate rounded bg-surface px-1.5 py-0.5 font-mono text-[7px] text-muted sm:flex"><Search className="h-2 w-2" /> yourbusiness.com</span>
+          </div>
+          <div className="px-3 py-2.5">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-accent" /><span className="font-display text-[9px] font-bold text-ink">Your Business</span></span>
+              <span className="hidden gap-1.5 font-mono text-[7px] text-muted sm:flex"><span>Services</span><span>About</span><span>Contact</span></span>
+            </div>
+            <p className="mt-2 max-w-[80%] font-display text-[13px] font-bold leading-tight text-ink">Quality service, reliably delivered</p>
+            <div className="mt-1.5 flex gap-1.5">
+              <span className="rounded-md bg-accent px-2 py-1 text-[7.5px] font-semibold text-white">Get a quote</span>
+              <span className="rounded-md border border-line px-2 py-1 text-[7.5px] font-semibold text-ink">Our services</span>
+            </div>
+            <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="rounded-md border border-line bg-surface p-1.5">
+                  <span className="block h-4 rounded-sm bg-sky/30" />
+                  <span className="mt-1 block h-1 w-3/4 rounded-full bg-line" />
+                  <span className="mt-0.5 block h-1 w-1/2 rounded-full bg-line" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="absolute -bottom-1 right-3 hidden w-[62px] overflow-hidden rounded-lg border border-line bg-canvas shadow-lg sm:block">
+          <div className="border-b border-line px-1.5 py-1"><span className="block h-1 w-6 rounded-full bg-line" /></div>
+          <div className="space-y-1 p-1.5">
+            <span className="block h-2 w-4/5 rounded-full bg-ink/70" />
+            <span className="block h-1 w-full rounded-full bg-line" />
+            <span className="block h-1 w-2/3 rounded-full bg-line" />
+            <span className="mt-1 block w-3/5 rounded bg-accent py-0.5 text-center text-[5.5px] font-semibold leading-none text-white">Get a quote</span>
+          </div>
+        </div>
+      </div>
+    </ServiceFrame>
+  );
+}
+
+/** 02 — Admin panel: sidebar navigation, user table, controls. */
+export function AdminPanelVisual() {
+  const rows = [
+    { name: "Sample user A", role: "Admin", status: "Active", c: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+    { name: "Sample user B", role: "Editor", status: "Active", c: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+    { name: "Sample user C", role: "Viewer", status: "Invited", c: "bg-amber-500/15 text-amber-600 dark:text-amber-400" },
+  ];
+  return (
+    <ServiceFrame label="admin / manage">
+      <div className="flex gap-2.5 bg-surface p-3">
+        <div className="flex w-24 shrink-0 flex-col gap-1 rounded-md border border-line bg-canvas p-2">
+          <span className="flex items-center gap-1.5 px-1 pb-1.5 font-display text-[8.5px] font-bold text-ink"><span className="h-2.5 w-2.5 rounded-sm bg-accent" /> Console</span>
+          {[
+            { label: "Overview", active: true },
+            { label: "Users", active: false },
+            { label: "Content", active: false },
+            { label: "Orders", active: false },
+            { label: "Reports", active: false },
+          ].map((n) => (
+            <span key={n.label} className={`rounded px-1.5 py-1 text-[8px] font-medium ${n.active ? "bg-brand-soft text-brand" : "text-muted"}`}>{n.label}</span>
+          ))}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between">
+            <span className="font-display text-[10px] font-bold text-ink">Users &amp; roles</span>
+            <span className="rounded bg-accent px-1.5 py-0.5 text-[7px] font-semibold text-white">+ Add user</span>
+          </div>
+          <div className="mt-2 overflow-hidden rounded-md border border-line bg-canvas">
+            {rows.map((r) => (
+              <div key={r.name} className="flex items-center gap-2 border-b border-line px-2 py-1.5 last:border-0">
+                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-soft"><User className="h-2.5 w-2.5 text-brand" /></span>
+                <span className="min-w-0 flex-1 truncate text-[8px] font-medium text-ink">{r.name}</span>
+                <span className="hidden text-[7.5px] text-muted sm:block">{r.role}</span>
+                <span className={`rounded px-1 py-px text-[7px] font-semibold ${r.c}`}>{r.status}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-2 grid grid-cols-3 gap-1.5">
+            {[
+              { k: "Content", v: "Managed" },
+              { k: "Data", v: "Organised" },
+              { k: "Reports", v: "Exportable" },
+            ].map((t) => (
+              <div key={t.k} className="rounded-md border border-line bg-canvas px-2 py-1.5">
+                <p className="text-[7.5px] text-muted">{t.k}</p>
+                <p className="text-[8.5px] font-bold text-ink">{t.v}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </ServiceFrame>
+  );
+}
+
+/** 03 — E-commerce: product grid with cart and checkout. */
+export function StorefrontVisual() {
+  const products = [
+    { name: "Sample product A", price: "₹999" },
+    { name: "Sample product B", price: "₹1,499" },
+    { name: "Sample product C", price: "₹749" },
+  ];
+  return (
+    <ServiceFrame label="store / shop">
+      <div className="bg-surface p-3">
+        <div className="flex items-center justify-between">
+          <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-accent" /><span className="font-display text-[9px] font-bold text-ink">Your Store</span></span>
+          <span className="flex items-center gap-1 rounded-md border border-line bg-canvas px-1.5 py-0.5"><ShoppingCart className="h-2.5 w-2.5 text-brand" /><span className="text-[7.5px] font-semibold text-ink">2 items</span></span>
+        </div>
+        <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+          {products.map((p) => (
+            <div key={p.name} className="overflow-hidden rounded-md border border-line bg-canvas">
+              <span className="block h-8 bg-gradient-to-br from-sky/25 to-accent/20" />
+              <div className="p-1.5">
+                <p className="truncate text-[7.5px] font-semibold text-ink">{p.name}</p>
+                <p className="mt-0.5 text-[8px] font-bold text-brand">{p.price}</p>
+                <span className="mt-1 block rounded bg-brand-soft py-0.5 text-center text-[6.5px] font-semibold text-brand">Add to cart</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-1 rounded-md border border-line bg-canvas px-2 py-1.5">
+          <span className="flex items-center gap-1.5 text-[8px] font-medium text-ink"><CreditCard className="h-3 w-3 text-brand" /> Secure checkout · Cards &amp; UPI</span>
+          <span className="flex items-center gap-1 text-[8px] font-semibold text-emerald-600 dark:text-emerald-400"><Check className="h-3 w-3" /> Order #Sample-1042</span>
+        </div>
+      </div>
+    </ServiceFrame>
+  );
+}
+
+
+/** 04 — Internal dashboard: analytics, metrics, records. */
+export function InternalDashboardVisual() {
+  const bars = [34, 48, 42, 60, 52, 71, 84];
+  const records = [
+    { label: "Sample order", status: "In progress", c: "bg-sky/15 text-sky" },
+    { label: "Sample task", status: "Completed", c: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" },
+  ];
+  return (
+    <ServiceFrame label="operations / overview">
+      <div className="space-y-2 bg-surface p-3">
+        <div className="grid grid-cols-3 gap-1.5">
+          {[
+            { k: "Sales overview", v: "Tracked" },
+            { k: "Team records", v: "Organised" },
+            { k: "Stock levels", v: "Monitored" },
+          ].map((t) => (
+            <div key={t.k} className="rounded-md border border-line bg-canvas px-2 py-1.5">
+              <p className="truncate text-[7.5px] text-muted">{t.k}</p>
+              <p className="text-[9px] font-bold text-ink">{t.v}</p>
+            </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-[1.4fr_1fr] gap-1.5">
+          <div className="rounded-md border border-line bg-canvas p-2">
+            <p className="flex items-center gap-1 text-[7.5px] font-semibold text-muted"><BarChart3 className="h-2.5 w-2.5 text-brand" /> Performance trend</p>
+            <div className="mt-1.5 flex h-12 items-end gap-1">
+              {bars.map((h, i) => (
+                <span key={i} className={`flex-1 rounded-t-sm ${i === bars.length - 1 ? "bg-accent" : "bg-sky/70"}`} style={{ height: `${h}%` }} />
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5 rounded-md border border-line bg-canvas p-2">
+            <p className="flex items-center gap-1 text-[7.5px] font-semibold text-muted"><Users className="h-2.5 w-2.5 text-brand" /> Recent records</p>
+            {records.map((r) => (
+              <div key={r.label} className="flex items-center justify-between gap-1">
+                <span className="truncate text-[8px] font-medium text-ink">{r.label}</span>
+                <span className={`shrink-0 rounded px-1 py-px text-[6.5px] font-semibold ${r.c}`}>{r.status}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </ServiceFrame>
+  );
+}
+
+/** 05 — Automation & AI: enquiry → CRM → AI assistant → WhatsApp / email. */
+export function AutomationFlowVisual() {
+  const steps = [
+    { icon: Inbox, label: "Website enquiry" },
+    { icon: Users, label: "CRM lead created" },
+    { icon: Bot, label: "AI assistant replies" },
+    { icon: MessageCircle, label: "WhatsApp follow-up" },
+    { icon: Mail, label: "Team notified" },
+  ];
+  return (
+    <ServiceFrame label="automation / enquiry-flow">
+      <div className="bg-surface p-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {steps.map((s, i) => (
+            <span key={s.label} className="flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-2 py-1.5">
+                <s.icon className={`h-3 w-3 ${i === 2 ? "text-accent" : "text-brand"}`} />
+                <span className="text-[8px] font-semibold text-ink">{s.label}</span>
+              </span>
+              {i < steps.length - 1 && <span className="h-px w-3 shrink-0 bg-gradient-to-r from-brand/50 to-accent/70" />}
+            </span>
+          ))}
+        </div>
+        <div className="mt-2.5 flex items-start gap-2 rounded-lg border border-line bg-canvas p-2">
+          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-white"><Bot className="h-3 w-3" /></span>
+          <p className="text-[8.5px] leading-snug text-ink">
+            <span className="font-semibold">AI assistant:</span> &ldquo;Thanks for your enquiry — we&apos;ve received your details and will get back to you shortly.&rdquo;
+          </p>
+        </div>
+      </div>
+    </ServiceFrame>
+  );
+}
+
+

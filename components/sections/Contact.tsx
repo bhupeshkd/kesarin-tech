@@ -1,11 +1,24 @@
 "use client";
 
+import { useEffect } from "react";
 import { Clock, Mail, MapPin, MessageCircle } from "lucide-react";
-import { ProjectInquiryForm } from "@/components/ProjectInquiryForm";
+import { PRESELECT_SERVICE_EVENT, ProjectInquiryForm } from "@/components/ProjectInquiryForm";
 import type { SiteSettings } from "@/lib/site-data";
 import { whatsappUrl } from "@/lib/site-helpers";
 
 export function Contact({ settings }: { settings: SiteSettings }) {
+  // Service "Discuss This Service" CTAs that navigate to #contact without
+  // opening the modal (e.g. modal unmounted) still preselect the service.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const trigger = (e.target as Element | null)?.closest?.("[data-service]") as HTMLElement | null;
+      const service = trigger?.getAttribute("data-service")?.trim();
+      if (service) window.dispatchEvent(new CustomEvent(PRESELECT_SERVICE_EVENT, { detail: service }));
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   return (
     <section id="contact" className="section-divider py-24 sm:py-28">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[0.85fr_1.15fr]">
@@ -19,9 +32,9 @@ export function Contact({ settings }: { settings: SiteSettings }) {
             Have an Idea? Let&apos;s Engineer It.
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-            Whether you need intelligent automation, custom software, or a modern digital solution, let&apos;s discuss
-            how we can bring your idea to life. We&apos;ll reply personally, talk through scope and next steps, and be
-            honest about timelines and costs.
+            Whether you need a business website, an admin panel, an online store, an internal dashboard, or
+            automation that connects your tools — tell us what you&apos;re trying to achieve. We&apos;ll reply personally,
+            talk through scope and next steps, and be honest about timelines and costs.
           </p>
 
           <ul className="mt-9 space-y-4">

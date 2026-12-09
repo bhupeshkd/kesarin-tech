@@ -21,10 +21,12 @@ const ICON_OPTIONS = [
   { value: "layers", label: "Layers" },
   { value: "sparkles", label: "Sparkles" },
   { value: "cpu", label: "CPU" },
-  { value: "workflow", label: "Workflow" },
+  { value: "workflow", label: "Workflow (automation)" },
   { value: "smartphone", label: "Smartphone" },
-  { value: "chart", label: "Chart" },
+  { value: "chart", label: "Chart (analytics)" },
   { value: "shield", label: "Shield" },
+  { value: "layout-dashboard", label: "Dashboard (admin panels)" },
+  { value: "shopping-cart", label: "Cart (e-commerce)" },
 ] as const;
 
 const initialState: ActionResult = {};
@@ -122,7 +124,7 @@ export function ServiceCard({
                   type="text"
                   required
                   defaultValue={service?.title ?? ""}
-                  placeholder="AI Agents & Workflow Automation"
+                  placeholder="Business Website Development"
                   className={adminInputClasses}
                 />
               </AdminField>
@@ -173,13 +175,13 @@ export function ServiceCard({
                 </select>
               </AdminField>
             </div>
-            <AdminField label="Tags (comma separated)" htmlFor={`svc-tags-${uid}`} hint="Shown as small chips under the description.">
+            <AdminField label="Offerings (comma separated)" htmlFor={`svc-tags-${uid}`} hint="Shown as the checklist under the service description and visual.">
               <input
                 id={`svc-tags-${uid}`}
                 name="tags"
                 type="text"
                 defaultValue={(service?.tags ?? []).join(", ")}
-                placeholder="LLM Agents, Voice Bots, GoHighLevel"
+                placeholder="Corporate websites, landing pages, redesigns"
                 className={adminInputClasses}
               />
             </AdminField>

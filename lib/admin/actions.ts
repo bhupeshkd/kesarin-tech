@@ -139,6 +139,7 @@ export async function saveSettings(
 const SERVICE_ICONS = [
   "bot", "code", "globe", "database", "cloud", "layers",
   "sparkles", "cpu", "workflow", "smartphone", "chart", "shield",
+  "layout-dashboard", "shopping-cart",
 ] as const;
 
 function servicePayload(formData: FormData) {
