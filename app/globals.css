@@ -288,6 +288,33 @@ details > summary::-webkit-details-marker {
   animation: slide-up 0.25s ease-out both;
 }
 
+/* Hero tech ticker — news-style strip pinned to the bottom of the hero.
+   The track holds two identical copies of the list; translating by -50%
+   loops seamlessly. Duration is set inline (scaled to the item count). */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.ticker-track {
+  animation-name: ticker-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

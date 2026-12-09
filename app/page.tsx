@@ -63,7 +63,7 @@ export default async function Home() {
       />
       <Navbar />
       <main id="main-content" tabIndex={-1}>
-        <Hero settings={settings} />
+        <Hero settings={settings} techItems={stack} />
         <Services services={services} />
         <Building cases={cases} />
         <TechStack items={stack} />
