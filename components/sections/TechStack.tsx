@@ -34,14 +34,14 @@ export function TechStack({ items }: { items: TechStackItem[] }) {
           <SectionHeader
             eyebrow="Our Technology Stack"
             title="Modern Technologies. Practical Architecture."
-            subtitle="Established, well-supported tools we actually work with — chosen per project for reliability and ease of maintenance, not to fill a logo wall."
+            subtitle="A broad, modern toolkit — established technologies we build with, chosen per project for reliability and ease of maintenance."
           />
         </Reveal>
 
         {ordered.length === 0 ? (
           <Reveal delay={100}>
             <p className="mt-12 rounded-2xl border border-dashed border-line bg-surface px-6 py-10 text-center text-sm text-muted">
-              Our technology list is being updated. Everything we build uses well-supported, mainstream tools.
+              Our technology list is being updated. We work with a broad range of mainstream, well-supported tools.
             </p>
           </Reveal>
         ) : (
