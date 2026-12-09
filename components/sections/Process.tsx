@@ -3,10 +3,24 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/ui/Reveal";
 import type { ProcessStepItem } from "@/lib/site-data";
 
-const STEP_ICONS: LucideIcon[] = [Compass, DraftingCompass, Wrench, FlaskConical, Rocket];
+const STEP_ICONS: LucideIcon[] = [Compass, DraftingCompass, Wrench, FlaskConical];
 
-/** How We Work — 5 steps: horizontal on desktop, vertical timeline on mobile. */
+/** The final step (launch/deploy) always gets the rocket; the rest cycle through STEP_ICONS. */
+function iconFor(index: number, total: number): LucideIcon {
+  return index === total - 1 ? Rocket : STEP_ICONS[index % STEP_ICONS.length];
+}
+
+/**
+ * How We Work — horizontal on desktop, vertical timeline on mobile. The step count comes
+ * from the admin (often 4 or 5), so the columns and the connecting line are sized to it.
+ */
 export function Process({ steps }: { steps: ProcessStepItem[] }) {
+  const count = Math.max(steps.length, 1);
+  // Gap between desktop columns (matches md:gap-5) and half a column width, so the
+  // connecting line runs exactly from the first icon's centre to the last one's.
+  const gap = "1.25rem";
+  const halfColumn = `calc((100% - ${count - 1} * ${gap}) / ${count} / 2)`;
+
   return (
     <section id="process" className="border-t border-line bg-surface py-24 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -18,15 +32,19 @@ export function Process({ steps }: { steps: ProcessStepItem[] }) {
           />
         </Reveal>
 
-        <ol className="relative mt-16 grid gap-10 md:grid-cols-5 md:gap-5">
+        <ol
+          className="relative mt-16 grid gap-10 md:grid-cols-[repeat(var(--steps),minmax(0,1fr))] md:gap-5"
+          style={{ "--steps": count } as React.CSSProperties}
+        >
           <span
             aria-hidden="true"
-            className="absolute left-[10%] right-[10%] top-7 hidden h-px bg-gradient-to-r from-brand/40 via-accent/60 to-brand/40 md:block"
+            style={{ left: halfColumn, right: halfColumn }}
+            className="absolute top-7 hidden h-px bg-gradient-to-r from-brand/40 via-accent/60 to-brand/40 md:block"
           />
           <span aria-hidden="true" className="absolute bottom-6 left-7 top-7 w-px bg-gradient-to-b from-brand/40 via-accent/50 to-brand/20 md:hidden" />
 
           {steps.map((s, i) => {
-            const Icon = STEP_ICONS[i % STEP_ICONS.length];
+            const Icon = iconFor(i, steps.length);
             const n = String(s.stepNumber).padStart(2, "0");
             return (
               <Reveal as="li" key={s.id} delay={i * 100} className="group relative flex gap-5 md:flex-col md:items-center md:gap-0 md:text-center">
