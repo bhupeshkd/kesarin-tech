@@ -213,12 +213,12 @@ insert into public.site_settings (
   auto_rotate_speed, show_hud_badges
 ) values (
   1,
-  'FOUNDER-LED TECHNOLOGY STARTUP',
-  'Technology Built With Purpose.',
-  'Built With Purpose',
-  'Kesarin Tech is a founder-led technology startup focused on software engineering, AI solutions, and business automation. We help growing businesses turn ideas into practical, dependable technology — starting small, proving value, and growing from there.',
-  'Start a Project', '#contact',
-  'Start a Conversation', '#contact',
+  'SOFTWARE DEVELOPMENT · AI · AUTOMATION',
+  'Engineering Intelligent Software & AI Solutions.',
+  'Intelligent Software',
+  'From custom software development to intelligent automation, we build practical digital solutions that simplify operations, solve real problems, and help businesses move forward.',
+  'Discuss Your Project', '#contact',
+  'Explore Our Work', '#work',
   'hello@kesarintech.com',
   '',                                   -- set your WhatsApp digits here or in /admin
   'India / Global Remote',
@@ -230,32 +230,30 @@ on conflict (id) do nothing;
 insert into public.services (title, description, span, icon, tags, visual, sort_order, is_active)
 select * from (values
   ('AI & Workflow Automation',
-   'Practical AI assistants, LLM-powered features and workflow automation that handle repetitive work and respond to customers reliably — with human oversight where it matters.',
-   'normal', 'bot', array['AI Assistants','LLM-Powered Features','Workflow Automation','Business Processes'], 'agents', 1, true),
+   'Build intelligent automation systems that eliminate repetitive tasks, connect business tools, and streamline operations.',
+   'normal', 'bot', array['AI Assistants','LLM-Powered Features','Workflow Automation','Business Process Automation'], 'agents', 1, true),
   ('Custom Software Development',
-   'Tailored business applications, internal tools and dashboards, backend systems and APIs — designed around how your organisation actually works.',
+   'Develop tailored software solutions designed around specific business requirements and workflows.',
    'normal', 'code', array['Business Applications','Custom Dashboards','Backend Systems','API Development'], null, 2, true),
   ('Web Applications',
-   'Modern business websites and web applications with responsive, accessible interfaces — built for speed, clarity and easy updating.',
-   'normal', 'globe', array['Business Websites','Web Applications','Responsive Interfaces','CMS & Easy Updates'], null, 3, true),
+   'Build modern, responsive, scalable web applications with clean interfaces and reliable backend architecture.',
+   'normal', 'globe', array['Business Websites','Modern Web Applications','Responsive Interfaces','CMS & Easy Updates'], null, 3, true),
   ('Business Integrations',
-   'Connecting the tools you already use — CRM, messaging, payments and third-party APIs — so information flows cleanly instead of being re-typed by hand.',
-   'normal', 'database', array['CRM Integrations','API Integrations','Webhooks','Third-Party Services'], 'infra', 4, true)
+   'Connect APIs, CRMs, databases, and third-party applications to create seamless digital workflows.',
+   'normal', 'database', array['CRM Integrations','API Integrations','Databases','Third-Party Services'], 'infra', 4, true)
 ) as v(title, description, span, icon, tags, visual, sort_order, is_active)
 where not exists (select 1 from public.services s where s.title = v.title);
 
 insert into public.process_steps (step_number, title, description, sort_order)
 select * from (values
   (1, 'Discovery',
-   'We learn about your business, your goals and the problem you want to solve — and talk honestly about whether we are the right fit.', 1),
+   'Understand the requirements, business goals, and challenges — and talk honestly about whether we are the right fit.', 1),
   (2, 'Planning',
-   'We define the scope, choose a suitable architecture and agree a realistic roadmap before any development begins.', 2),
+   'Define the technical approach, scope, and development roadmap before any development begins.', 2),
   (3, 'Development',
-   'We build the solution in stages, with progress you can review — focused on clean, maintainable code.', 3),
-  (4, 'Testing',
-   'We validate functionality, usability and performance, and fix what testing reveals before launch.', 4),
-  (5, 'Launch & Support',
-   'We deploy the solution, hand over documentation, and provide the ongoing support agreed for your project.', 5)
+   'Build, integrate, and test the solution — with progress you can review along the way.', 3),
+  (4, 'Delivery & Support',
+   'Deploy the solution and provide agreed post-launch assistance.', 4)
 ) as v(step_number, title, description, sort_order)
 where not exists (select 1 from public.process_steps p where p.title = v.title);
 
@@ -265,7 +263,7 @@ select * from (values
    array['Next.js','Supabase','TypeScript'],
    'A new technology company needs a credible online presence and a simple way to receive and manage project inquiries.',
    'This website, with a Supabase-backed admin dashboard for managing content and a private inbox for project inquiries — designed and built in-house.',
-   'A working example of the quality of engineering we bring to client projects: fast, accessible, and easy to maintain.',
+   'A working example of the quality of engineering we bring to client projects: fast, accessible, and easy to maintain. This is the site you''re browsing — try the assistant and the project inquiry form.',
    'Internal Project', '', 'https://github.com/bhupeshkd/kesarin-tech', 1, true),
   ('AI-Powered Business Assistant',
    array['LLM Workflows','Conversational AI'],

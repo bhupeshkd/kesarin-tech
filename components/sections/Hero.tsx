@@ -1,4 +1,4 @@
-import { ArrowRight, MessagesSquare } from "lucide-react";
+import { ArrowRight, Compass } from "lucide-react";
 import { HeroVisual } from "@/components/three/HeroVisual";
 import type { SiteSettings } from "@/lib/site-data";
 
@@ -28,7 +28,7 @@ export function Hero({ settings }: { settings: SiteSettings }) {
   return (
     <section id="top" className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 hero-aurora" />
-      <div className="pointer-events-none absolute inset-0 bg-grid [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-blueprint [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-20 pt-12 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pb-28 lg:pt-20">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent-soft px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
@@ -56,7 +56,7 @@ export function Hero({ settings }: { settings: SiteSettings }) {
               href={secondaryHref}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-canvas px-6 py-3.5 text-[15px] font-semibold text-ink transition-all hover:-translate-y-0.5 hover:border-brand/50"
             >
-              <MessagesSquare className="h-4 w-4 text-brand" />
+              <Compass className="h-4 w-4 text-brand" />
               {settings.secondaryCtaLabel}
             </a>
           </div>

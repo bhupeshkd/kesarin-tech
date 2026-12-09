@@ -65,13 +65,13 @@ export const FOLLOW_UP_LABELS: Partial<Record<TopicId, string>> = {
   support: "Do you offer support after launch?",
   tech: "Which technologies do you use?",
   work: "What have you built?",
-  about: "Who is behind Kesarin Tech?",
+  about: "What is Kesarin Tech?",
   contact: "How do I contact you?",
 };
 
 export const STARTER_TOPICS: TopicId[] = ["services", "pricing", "timeline", "idea"];
 
-const PROJECT: AssistantAction = { type: "project", label: "Start a project" };
+const PROJECT: AssistantAction = { type: "project", label: "Discuss your project" };
 
 export const TOPICS: Topic[] = [
   {
@@ -174,7 +174,7 @@ export const TOPICS: Topic[] = [
       procedure: 3, "how do you work": 5,
     },
     answer:
-      "We work in five stages:\n1. Discovery — understanding your problem\n2. Planning — scope and roadmap\n3. Development — building, with progress you can review\n4. Testing — functionality, usability and performance\n5. Launch & Support — deployment, handover and agreed support",
+      "We work in four clear steps:\n1. Discovery — understanding your requirements, goals and challenges\n2. Planning — approach, scope and roadmap\n3. Development — build, integrate and test, with progress you can review\n4. Delivery & Support — deployment and agreed post-launch assistance",
     actions: [{ type: "section", label: "See our process", href: "#process" }, PROJECT],
     followUps: ["timeline", "pricing", "support"],
   },
@@ -237,7 +237,7 @@ export const TOPICS: Topic[] = [
       "who is behind": 5, owner: 4,
     },
     answer:
-      "Kesarin Tech is a founder-led technology startup from India. We build custom software, web applications and practical AI automation for growing businesses — starting with the problem, keeping systems simple, and being upfront about cost and scope.",
+      "Kesarin Tech is an engineering-first software and AI company from India. We build custom software, web applications and practical AI & workflow automation for growing businesses — starting with the problem, keeping systems simple, and being upfront about cost and scope.",
     actions: [{ type: "section", label: "About us", href: "#about" }],
     followUps: ["work", "services"],
   },
@@ -267,7 +267,7 @@ export const TOPICS: Topic[] = [
     id: "human",
     keywords: { human: 5, person: 4, "real person": 6, agent: 1, someone: 3, representative: 4, staff: 3, "talk to": 4, speak: 4 },
     answer:
-      "Of course — a real person reads every inquiry. Send the project form or an email and the founder will reply personally within 1–2 business days.",
+      "Of course — a real person reads every inquiry. Send the project form or an email and our team will reply personally within 1–2 business days.",
     actions: [PROJECT, { type: "email", label: "Email us" }, { type: "whatsapp", label: "WhatsApp" }],
   },
   {

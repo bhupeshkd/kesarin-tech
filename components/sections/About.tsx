@@ -21,8 +21,8 @@ const PILLARS = [
 
 /**
  * About Kesarin Tech — text-led and honest about being a new company.
- * No fake team, history or metrics. Founder section stays text-only until
- * a real profile photo is provided.
+ * No fake team, history, metrics, or individuals: the company is presented
+ * as a team effort, never as one person's story.
  */
 export function About() {
   return (
@@ -45,9 +45,9 @@ export function About() {
                 builds practically, and charges honestly for work that actually solves the problem.
               </p>
               <p>
-                We are a founder-led startup at the beginning of our journey — and we think that is a strength. Every
-                project gets direct access to the person doing the work, our full attention, and a clear scope before
-                we start. We would rather grow by doing good work than by claiming experience we don&apos;t have.
+                We are a young company at the beginning of our journey — and we think that is a strength. Every
+                project gets our full attention, direct communication, and a clear scope before we start. We would
+                rather grow by doing good work than by claiming experience we don&apos;t have.
               </p>
               <p>
                 Today we build custom software, modern web applications, and practical AI-powered automation for
@@ -65,16 +65,15 @@ export function About() {
                   KT
                 </span>
                 <div>
-                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">Founder-led</p>
-                  <h3 className="mt-1 font-display text-xl font-bold text-ink">A note from the founder</h3>
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-accent">How we work</p>
+                  <h3 className="mt-1 font-display text-xl font-bold text-ink">Direct, technical communication</h3>
                 </div>
               </div>
               <p className="mt-4 text-[15px] leading-relaxed text-muted">
-                Kesarin Tech was founded on a simple belief: thoughtful engineering, clear communication and honest
-                work can earn trust — one project at a time. When you contact us, you speak directly with the person
-                responsible for the work, not a sales layer.
+                Kesarin Tech was built on a simple belief: thoughtful engineering, clear communication and honest
+                work can earn trust — one project at a time. When you contact us, you speak directly with the team
+                doing the work, not a sales layer.
               </p>
-              <p className="mt-4 text-sm font-semibold text-ink">— Founder, Kesarin Tech</p>
               <a href="#contact" className="mt-3 inline-flex text-sm font-semibold text-brand hover:text-accent">
                 Talk to us directly →
               </a>

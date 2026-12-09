@@ -105,7 +105,7 @@ export function Navbar() {
             data-open-project
             className="inline-flex items-center gap-2 rounded-xl bg-navy px-4.5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-px hover:bg-[#143757] dark:bg-accent dark:hover:bg-[#ea6a0c]"
           >
-            Start a Project <ArrowRight className="h-4 w-4" />
+            Discuss Your Project <ArrowRight className="h-4 w-4" />
           </a>
         </div>
 
@@ -184,7 +184,7 @@ export function Navbar() {
             onClick={() => setOpen(false)}
             className="mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-sm font-semibold text-white"
           >
-            Start a Project <ArrowRight className="h-4 w-4" />
+            Discuss Your Project <ArrowRight className="h-4 w-4" />
           </a>
         </aside>
       </div>

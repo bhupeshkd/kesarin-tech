@@ -20,9 +20,9 @@ export function TechStack({ items }: { items: TechStackItem[] }) {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <SectionHeader
-            eyebrow="Technology Ecosystem"
-            title="Built on Solid, Proven Technology"
-            subtitle="We work with established tools that are well supported and easy to maintain — and we choose the right one for each project rather than forcing a favourite stack."
+            eyebrow="Our Technology Stack"
+            title="Modern Technologies. Practical Architecture."
+            subtitle="We work with established, well-supported tools that are easy to maintain — and we choose the right one for each project rather than forcing a favourite stack."
           />
         </Reveal>
 

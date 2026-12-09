@@ -23,10 +23,10 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 const CAPABILITIES: Record<string, string[]> = {
-  bot: ["AI Assistants", "LLM-Powered Features", "Workflow Automation", "Business Processes"],
+  bot: ["AI Assistants", "LLM-Powered Features", "Workflow Automation", "Business Process Automation"],
   code: ["Business Applications", "Custom Dashboards", "Backend Systems", "API Development"],
-  globe: ["Business Websites", "Web Applications", "Responsive Interfaces", "CMS & Easy Updates"],
-  database: ["CRM Integrations", "API Integrations", "Webhooks", "Third-Party Services"],
+  globe: ["Business Websites", "Modern Web Applications", "Responsive Interfaces", "CMS & Easy Updates"],
+  database: ["CRM Integrations", "API Integrations", "Databases", "Third-Party Services"],
 };
 
 /** Secondary capabilities — mentioned honestly, not sold as headline services. */
@@ -89,7 +89,7 @@ export function Services({ services }: { services: ServiceItem[] }) {
         <Reveal>
           <SectionHeader
             eyebrow="What We Do"
-            title="Focused Services, Built Properly"
+            title="Software, AI & Automation Services"
             subtitle="Four focused areas of work. We take on a small number of projects at a time and build them properly — starting with your idea, whatever stage it's at."
           />
         </Reveal>

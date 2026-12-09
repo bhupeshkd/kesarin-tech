@@ -26,11 +26,11 @@ export const FAQS = [
   },
   {
     q: "How does the project development process work?",
-    a: "In five stages: Discovery (understanding your problem), Planning (scope and roadmap), Development (building with progress you can review), Testing (validating functionality, usability and performance), and Launch & Support (deployment, handover and agreed ongoing support).",
+    a: "In four clear steps: 1) Discovery — we understand your requirements, goals and challenges. 2) Planning — we define the approach, scope and roadmap before any development begins. 3) Development — we build, integrate and test the solution, with progress you can review. 4) Delivery & Support — deployment and agreed post-launch assistance.",
   },
   {
-    q: "How can I start a project?",
-    a: "Use the project inquiry form below, email us, or message us on WhatsApp if configured. Tell us what you're trying to achieve in a few sentences — we'll reply, ask the right questions, and agree next steps with you. No obligation. That's the friendly way to start: Have an idea? Let's build it together.",
+    q: "How can I discuss a project?",
+    a: "Use the project inquiry form below, email us, or message us on WhatsApp if configured. Tell us what you're trying to achieve in a few sentences — we'll reply, ask the right questions, and agree next steps with you. No obligation. Have an idea? Let's build it together.",
   },
 ];
 

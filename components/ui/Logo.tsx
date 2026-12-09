@@ -39,14 +39,16 @@ type LogoProps = { variant?: "lockup" | "full"; href?: string };
 export function Logo({ variant = "lockup", href = "#top" }: LogoProps) {
   if (variant === "full") {
     return (
-      <a href={href} className="inline-block" aria-label="The Kesarin Tech — home">
+      <a href={href} className="logo-fade inline-block" aria-label="The Kesarin Tech — home">
         <LogoFull />
       </a>
     );
   }
   return (
     <a href={href} className="group flex items-center gap-2" aria-label="The Kesarin Tech — home">
-      <LogoMark className="h-12 w-auto transition-transform duration-300 group-hover:scale-105" />
+      <span className="logo-fade">
+        <LogoMark className="h-12 w-auto transition-transform duration-300 group-hover:scale-105" />
+      </span>
       <span className="flex flex-col items-center font-wordmark leading-none" aria-hidden="true">
         <span className="text-[0.55rem] font-bold tracking-[0.2em] text-[#0c1b33] dark:text-white">THE</span>
         <span className="mt-0.5 text-[1.3rem] font-extrabold tracking-tight text-[#0c1b33] dark:text-white">KESARIN</span>

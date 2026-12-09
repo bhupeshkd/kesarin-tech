@@ -7,7 +7,33 @@ import type { CaseStudyItem } from "@/lib/site-data";
 /** One illustrative mockup per card, in display order (entries are editable in /admin). */
 const BUILDING_VISUALS = [CrmDashboardMockup, ShowroomMockup, OpsConsoleMockup];
 
-/** GitHub / live demo link — labels follow the URL host so we never mislabel. */
+/**
+ * Project category shown on each card. Projects are real entries (editable in
+ * /admin); the category is derived from the build's own tags/status so the
+ * card always labels the work honestly. Unknown builds show "Engineering
+ * Demonstration".
+ */
+const CATEGORY_LABELS: Array<{ test: RegExp; label: string }> = [
+  { test: /admin|dashboard|management/i, label: "Business Management Dashboard" },
+  { test: /llm|ai |conversational|assistant|bot/i, label: "AI Business Assistant" },
+  { test: /webhook|automation/i, label: "Workflow Automation System" },
+];
+
+function categoryFor(title: string, tags: string[], status: string): string {
+  const haystack = `${title} ${tags.join(" ")}`;
+  for (const { test, label } of CATEGORY_LABELS) {
+    if (test.test(haystack)) return label;
+  }
+  if (/internal project/i.test(status)) return "Custom Web Application";
+  return "Engineering Demonstration";
+}
+
+/**
+ * Project link — labels follow the URL host so we never mislabel. Projects
+ * without a genuine external URL fall back to "View Overview" (scrolls to
+ * the card's details) rather than a fabricated demo link; the AI assistant
+ * prototype additionally points at the live assistant on this page.
+ */
 function projectLink(url: string | null): { href: string; label: string } | null {
   if (!url) return null;
   let parsed: URL;
@@ -49,7 +75,7 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
             align="left"
             eyebrow="What We're Building"
             title="Exploring Ideas. Building What's Next."
-            subtitle="Kesarin Tech is just getting started, so instead of client case studies we show our own internal projects, prototypes and experiments — the work we learn from and build on."
+            subtitle="Kesarin Tech is just getting started, so instead of client case studies we show our own internal projects, prototypes and experiments — engineering demonstrations of how we work, open for you to explore."
           />
           <a href="#contact" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand hover:text-accent">
             Discuss an idea with us <ArrowUpRight className="h-4 w-4" />
@@ -67,7 +93,7 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
                 you&apos;d like us to explore.
               </p>
               <a href="#contact" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:text-accent">
-                Start a conversation <ArrowUpRight className="h-4 w-4" />
+                Discuss your project <ArrowUpRight className="h-4 w-4" />
               </a>
             </div>
           </Reveal>
@@ -77,9 +103,11 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
               const Visual = BUILDING_VISUALS[i % BUILDING_VISUALS.length];
               const status = statusLabel(c.metric);
               const link = projectLink(c.projectUrl);
+              const category = categoryFor(c.title, c.tags, status);
+              const overviewHref = `#project-${c.id}`;
               return (
                 <Reveal key={c.id} delay={i * 110}>
-                  <article className="theme-fade group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl">
+                  <article id={`project-${c.id}`} className="theme-fade group flex h-full scroll-mt-28 flex-col overflow-hidden rounded-2xl border border-line bg-canvas shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-xl">
                     <div className="relative h-64 overflow-hidden border-b border-line bg-gradient-to-br from-surface via-surface to-brand-soft px-6 pb-4 pt-[68px] dark:from-[#0b1630] dark:via-[#0b1426] dark:to-[#0e1d3a]">
                       <div className="pointer-events-none absolute inset-0 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)]" />
                       <div className="pointer-events-none absolute -bottom-16 left-1/2 h-40 w-64 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl" />
@@ -97,6 +125,7 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
                     </div>
                     <div className="flex flex-1 flex-col p-7">
                       <h3 className="font-display text-xl font-bold leading-snug text-ink">{c.title}</h3>
+                      <p className="mt-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">{category}</p>
                       <div className="mt-4 flex flex-wrap gap-2">
                         {c.tags.map((t) => (
                           <span key={t} className="rounded-md border border-line bg-surface px-2.5 py-1 font-mono text-[11px] font-medium text-brand">
@@ -130,17 +159,27 @@ export function Building({ cases }: { cases: CaseStudyItem[] }) {
                           </dd>
                         </div>
                       </dl>
-                      {link && (
-                        <a
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-accent"
-                          aria-label={`${c.title}: ${link.label}`}
-                        >
-                          {link.label} <ArrowUpRight className="h-4 w-4" />
-                        </a>
-                      )}
+                      <div className="mt-auto pt-6">
+                        {link ? (
+                          <a
+                            href={link.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-accent"
+                            aria-label={`${c.title}: ${link.label}`}
+                          >
+                            {link.label} <ArrowUpRight className="h-4 w-4" />
+                          </a>
+                        ) : (
+                          <a
+                            href={overviewHref}
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition-colors hover:text-accent"
+                            aria-label={`${c.title}: View overview`}
+                          >
+                            View Overview <ArrowUpRight className="h-4 w-4" />
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </article>
                 </Reveal>

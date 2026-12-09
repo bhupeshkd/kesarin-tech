@@ -16,11 +16,11 @@ export function Contact({ settings }: { settings: SiteSettings }) {
             Project Discovery
           </p>
           <h2 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            Have an Idea? Let&apos;s Build It Together.
+            Let&apos;s Discuss Your Project
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">
-            Tell us what you&apos;re trying to build or solve. We&apos;ll reply personally, talk through scope and
-            next steps, and be honest about timelines and costs.
+            Share a few details about what you&apos;re trying to build or solve. We&apos;ll reply personally, talk
+            through scope and next steps, and be honest about timelines and costs.
           </p>
 
           <ul className="mt-9 space-y-4">

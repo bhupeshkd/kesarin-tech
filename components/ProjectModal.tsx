@@ -77,10 +77,11 @@ export function ProjectModal({ contactEmail }: { contactEmail: string }) {
           <div>
             <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-accent">Project Discovery</p>
             <h2 id="project-modal-title" className="mt-2 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              Start Your Project
+              Discuss Your Project
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Tell us what you&apos;re trying to build. We&apos;ll reply personally within 1–2 business days.
+              Share a few details about what you&apos;re trying to build. We&apos;ll reply personally within 1–2 business
+              days.
             </p>
           </div>
           <button

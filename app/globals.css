@@ -176,6 +176,20 @@ details > summary::-webkit-details-marker {
   background-size: 44px 44px;
 }
 
+/* Fine blueprint grid (hero backdrop) — quieter than .bg-grid at large sizes */
+.bg-blueprint {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Crossfade between the two logo theme variants (display-based swap in Logo.tsx
+   stays flash-free; this softens the toggle itself). */
+.logo-fade {
+  transition: opacity 0.3s ease;
+}
+
 @keyframes shimmer {
   0% {
     background-position: -200% 0;

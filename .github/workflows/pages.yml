@@ -84,6 +84,8 @@ jobs:
             'bhuvtek'
             'BhuvTek'
             'bhuv-tek'
+            'Explore Solutions'
+            'kesarintech@gmail.com'
             '70%'
             '148 tests'
             'tests passed'
@@ -104,7 +106,10 @@ jobs:
             fi
           done
           required=(
-            'Technology Built With Purpose'
+            'Engineering Intelligent Software'
+            'Discuss Your Project'
+            'Explore Our Work'
+            'Delivery &amp; Support'
             'AI &amp; Workflow Automation'
             'Custom Software Development'
             'Web Applications'

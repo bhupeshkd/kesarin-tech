@@ -12,6 +12,12 @@ const wordmark = Montserrat({ subsets: ["latin"], weight: ["700", "800"], variab
 // GitHub Pages serves the site under a sub-path; public/ files need it prefixed by hand.
 const BASE = process.env.GITHUB_PAGES === "true" ? "/kesarin-tech" : "";
 
+// Single source for the meta title/description so title, Open Graph and
+// Twitter cards can never drift apart.
+const META_TITLE = "Kesarin Tech | Software Development, AI Solutions & Automation";
+const META_DESCRIPTION =
+  "Kesarin Tech builds custom software, web applications, and practical AI & workflow automation for growing businesses.";
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "/" },
@@ -22,9 +28,8 @@ export const metadata: Metadata = {
     ],
     apple: `${BASE}/brand/apple-icon.png`,
   },
-  title: "Kesarin Tech | Technology Built With Purpose",
-  description:
-    "Kesarin Tech is a founder-led technology startup building custom software, web applications, and practical AI & workflow automation for growing businesses.",
+  title: META_TITLE,
+  description: META_DESCRIPTION,
   keywords: [
     "custom software development",
     "AI automation",
@@ -37,18 +42,16 @@ export const metadata: Metadata = {
     "India",
   ],
   openGraph: {
-    title: "Kesarin Tech | Technology Built With Purpose",
-    description:
-      "Kesarin Tech is a founder-led technology startup building custom software, web applications, and practical AI & workflow automation for growing businesses.",
+    title: META_TITLE,
+    description: META_DESCRIPTION,
     type: "website",
     siteName: "Kesarin Tech",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kesarin Tech | Technology Built With Purpose",
-    description:
-      "Kesarin Tech is a founder-led technology startup building custom software, web applications, and practical AI & workflow automation for growing businesses.",
+    title: META_TITLE,
+    description: META_DESCRIPTION,
   },
   robots: { index: true, follow: true },
 };

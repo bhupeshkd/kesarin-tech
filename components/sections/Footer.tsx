@@ -36,9 +36,10 @@ export function Footer({ settings = FALLBACK_SETTINGS }: { settings?: SiteSettin
         <div>
           <Logo variant="full" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted">
-            A founder-led technology startup building custom software, web applications and practical AI automation —
-            with purpose, and in the open.
+            Kesarin Tech builds custom software, web applications, and practical AI &amp; workflow automation for
+            growing businesses — with purpose, and in the open.
           </p>
+          <p className="mt-3 text-sm font-semibold text-ink">Engineering Better Digital Possibilities.</p>
           <ul className="mt-5 space-y-2 text-sm text-muted">
             <li className="flex items-center gap-2">
               <Mail className="h-4 w-4 text-brand" />
@@ -96,8 +97,9 @@ export function Footer({ settings = FALLBACK_SETTINGS }: { settings?: SiteSettin
       </div>
 
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-7xl items-center justify-center px-5 py-6 text-center text-xs text-muted sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-center gap-1.5 px-5 py-6 text-center text-xs text-muted sm:px-8">
           <p>{settings.footerCopyright}</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em]">Engineering Better Digital Possibilities</p>
         </div>
       </div>
     </footer>

@@ -1,18 +1,20 @@
-import { Compass, DraftingCompass, FlaskConical, Rocket, Wrench, type LucideIcon } from "lucide-react";
+import { Compass, DraftingCompass, Rocket, Wrench, type LucideIcon } from "lucide-react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal } from "@/components/ui/Reveal";
 import type { ProcessStepItem } from "@/lib/site-data";
 
-const STEP_ICONS: LucideIcon[] = [Compass, DraftingCompass, Wrench, FlaskConical];
+const STEP_ICONS: LucideIcon[] = [Compass, DraftingCompass, Wrench, Rocket];
 
-/** The final step (launch/deploy) always gets the rocket; the rest cycle through STEP_ICONS. */
+/** Step icons by position; the final step (delivery) always gets the rocket. */
 function iconFor(index: number, total: number): LucideIcon {
-  return index === total - 1 ? Rocket : STEP_ICONS[index % STEP_ICONS.length];
+  if (index === total - 1) return Rocket;
+  return STEP_ICONS[index % STEP_ICONS.length];
 }
 
 /**
- * How We Work — horizontal on desktop, vertical timeline on mobile. The step count comes
- * from the admin (often 4 or 5), so the columns and the connecting line are sized to it.
+ * Our Process — Discovery, Planning, Development, Delivery & Support.
+ * Horizontal on desktop, vertical timeline on mobile. The step count comes
+ * from the admin (canonically 4), so columns and the connecting line size to it.
  */
 export function Process({ steps }: { steps: ProcessStepItem[] }) {
   const count = Math.max(steps.length, 1);
@@ -26,7 +28,7 @@ export function Process({ steps }: { steps: ProcessStepItem[] }) {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <Reveal>
           <SectionHeader
-            eyebrow="How We Work"
+            eyebrow="Our Process"
             title="A Clear, Honest Process"
             subtitle="No surprises. You always know what stage your project is at, what we're building next, and when you'll see it."
           />

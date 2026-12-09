@@ -34,8 +34,13 @@ export function Philosophy() {
             Our Philosophy
           </p>
           <h2 className="mt-4 max-w-2xl font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            How We Think About Building Software
+            Technology Built Around Real Problems
           </h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+            We don&apos;t start with a technology looking for a use case. We start with your workflow, your constraints,
+            and the problem actually costing you time or money — then choose the simplest technology that solves it
+            well.
+          </p>
         </Reveal>
 
         <Reveal delay={120}>

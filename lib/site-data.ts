@@ -3,9 +3,9 @@ import { createAnonClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { SITE as CONTENT_SITE } from "@/lib/site";
 
 const HERO_COPY = {
-  badge: "FOUNDER-LED TECHNOLOGY STARTUP",
+  badge: "SOFTWARE DEVELOPMENT · AI · AUTOMATION",
   subheadline:
-    "Kesarin Tech is a founder-led technology startup focused on software engineering, AI solutions, and business automation. We help growing businesses turn ideas into practical, dependable technology — starting small, proving value, and growing from there.",
+    "From custom software development to intelligent automation, we build practical digital solutions that simplify operations, solve real problems, and help businesses move forward.",
 } as const;
 import type {
   CaseStudyRow,
@@ -45,13 +45,13 @@ export interface SiteSettings {
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   heroBadge: HERO_COPY.badge,
-  headline: "Technology Built With Purpose.",
-  headlineAccent: "Built With Purpose",
+  headline: "Engineering Intelligent Software & AI Solutions.",
+  headlineAccent: "Intelligent Software",
   subheadline: HERO_COPY.subheadline,
-  primaryCtaLabel: "Start a Project",
+  primaryCtaLabel: "Discuss Your Project",
   primaryCtaHref: "#contact",
-  secondaryCtaLabel: "Start a Conversation",
-  secondaryCtaHref: "#contact",
+  secondaryCtaLabel: "Explore Our Work",
+  secondaryCtaHref: "#work",
   contactEmail: CONTENT_SITE.email,
   whatsappNumber: CONTENT_SITE.whatsappNumber,
   location: CONTENT_SITE.location,
@@ -81,8 +81,17 @@ function pick(value: string | null | undefined, fallback: string): string {
  * database, these checks simply stop matching anything.
  */
 const STALE_BRAND_RE = /bhuv-?tek/i;
-/** Old-brand email addresses that must never be presented publicly. */
-const STALE_EMAIL_RE = /bhuvtek|bhuv-?tek/i;
+/** Old-brand / personal-Gmail addresses that must never be presented publicly. */
+const STALE_EMAIL_RE = /bhuvtek|bhuv-?tek|kesarintech@gmail\.com/i;
+/**
+ * Copy from the previous positioning that must not reach the public site if
+ * the database still holds it: "founder-led" framing (the brief is
+ * company-focused, no founder emphasis) and the old hero headline/CTAs.
+ * `supabase/update-brand-positioning.sql` rewrites these rows for good;
+ * until it runs, the verified defaults below render instead.
+ */
+const SUPERSEDED_COPY_RE =
+  /founder[- ]led|technology built with purpose|built with purpose|start a project|start your project|start a conversation|explore solutions/i;
 /** Numeric performance claims (latency, test counts, percentages) that are
  *  not verified measurements — never render them as facts. */
 const UNSUPPORTED_CLAIM_RE =
@@ -93,6 +102,20 @@ function isStalePublicString(value: string | null | undefined): boolean {
   const v = (value ?? "").trim();
   if (!v) return false;
   return STALE_BRAND_RE.test(v) || UNSUPPORTED_CLAIM_RE.test(v);
+}
+
+/** True when a string carries superseded positioning copy (old headline/CTAs). */
+function isSupersededCopy(value: string | null | undefined): boolean {
+  const v = (value ?? "").trim();
+  if (!v) return false;
+  return SUPERSEDED_COPY_RE.test(v);
+}
+
+/** Pick a DB field, falling back to the verified default when superseded/empty. */
+function trustedCopy(value: string | null | undefined, fallback: string): string {
+  const v = (value ?? "").trim();
+  if (!v || isSupersededCopy(v)) return fallback;
+  return v;
 }
 
 /** Pick a DB field, falling back to the verified default when stale/empty. */
@@ -118,30 +141,38 @@ function trustedCopyright(value: string | null | undefined): string {
 
 function rowToSettings(row: SiteSettingsRow | null): SiteSettings {
   if (!row) return DEFAULT_SETTINGS;
+  // Canonical CTA pairing: when a stored label is superseded/empty and falls
+  // back to the verified label, its stored href is stale too (e.g. the old
+  // "Explore Solutions" → "#services"), so force the canonical href.
+  const primaryCtaLabel = trustedCopy(
+    row.primary_cta_label,
+    DEFAULT_SETTINGS.primaryCtaLabel,
+  );
+  const secondaryCtaLabel = trustedCopy(
+    row.secondary_cta_label,
+    DEFAULT_SETTINGS.secondaryCtaLabel,
+  );
   return {
-    heroBadge: trusted(row.hero_badge, DEFAULT_SETTINGS.heroBadge),
-    headline: trusted(row.headline, DEFAULT_SETTINGS.headline),
-    headlineAccent: trusted(
+    // Hero copy rejects superseded positioning (old headline/CTAs/founder-led
+    // badge+subheadline) as well as stale/unsupported strings, so the live
+    // site shows the new positioning even before the DB migration runs.
+    heroBadge: trustedCopy(row.hero_badge, DEFAULT_SETTINGS.heroBadge),
+    headline: trustedCopy(row.headline, DEFAULT_SETTINGS.headline),
+    headlineAccent: trustedCopy(
       row.headline_accent,
       DEFAULT_SETTINGS.headlineAccent,
     ),
-    subheadline: trusted(row.subheadline, DEFAULT_SETTINGS.subheadline),
-    primaryCtaLabel: trusted(
-      row.primary_cta_label,
-      DEFAULT_SETTINGS.primaryCtaLabel,
-    ),
-    primaryCtaHref: trusted(
-      row.primary_cta_href,
-      DEFAULT_SETTINGS.primaryCtaHref,
-    ),
-    secondaryCtaLabel: trusted(
-      row.secondary_cta_label,
-      DEFAULT_SETTINGS.secondaryCtaLabel,
-    ),
-    secondaryCtaHref: trusted(
-      row.secondary_cta_href,
-      DEFAULT_SETTINGS.secondaryCtaHref,
-    ),
+    subheadline: trustedCopy(row.subheadline, DEFAULT_SETTINGS.subheadline),
+    primaryCtaLabel,
+    primaryCtaHref:
+      primaryCtaLabel === DEFAULT_SETTINGS.primaryCtaLabel
+        ? DEFAULT_SETTINGS.primaryCtaHref
+        : trustedCopy(row.primary_cta_href, DEFAULT_SETTINGS.primaryCtaHref),
+    secondaryCtaLabel,
+    secondaryCtaHref:
+      secondaryCtaLabel === DEFAULT_SETTINGS.secondaryCtaLabel
+        ? DEFAULT_SETTINGS.secondaryCtaHref
+        : trustedCopy(row.secondary_cta_href, DEFAULT_SETTINGS.secondaryCtaHref),
     contactEmail: trustedEmail(row.contact_email),
     whatsappNumber:
       (row.whatsapp_number ?? "").replace(/[^\d]/g, "") ||
@@ -194,10 +225,10 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     id: "default-ai-automation",
     title: "AI & Workflow Automation",
     description:
-      "Practical AI assistants, LLM-powered features and workflow automation that handle repetitive work and respond to customers reliably — with human oversight where it matters.",
+      "Build intelligent automation systems that eliminate repetitive tasks, connect business tools, and streamline operations.",
     icon: "bot",
     span: "normal",
-    tags: ["AI Assistants", "LLM-Powered Features", "Workflow Automation", "Business Processes"],
+    tags: ["AI Assistants", "LLM-Powered Features", "Workflow Automation", "Business Process Automation"],
     visual: "agents",
     isActive: true,
   },
@@ -205,7 +236,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     id: "default-custom-software",
     title: "Custom Software Development",
     description:
-      "Tailored business applications, internal tools and dashboards, backend systems and APIs — designed around how your organisation actually works.",
+      "Develop tailored software solutions designed around specific business requirements and workflows.",
     icon: "code",
     span: "normal",
     tags: ["Business Applications", "Custom Dashboards", "Backend Systems", "API Development"],
@@ -216,7 +247,7 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     id: "default-web-applications",
     title: "Web Applications",
     description:
-      "Modern business websites and web applications with responsive, accessible interfaces — built for speed, clarity and easy updating.",
+      "Build modern, responsive, scalable web applications with clean interfaces and reliable backend architecture.",
     icon: "globe",
     span: "normal",
     tags: ["Business Websites", "Web Applications", "Responsive Interfaces", "CMS & Easy Updates"],
@@ -227,10 +258,10 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
     id: "default-business-integrations",
     title: "Business Integrations",
     description:
-      "Connecting the tools you already use — CRM, messaging, payments and third-party APIs — so information flows cleanly instead of being re-typed by hand.",
+      "Connect APIs, CRMs, databases, and third-party applications to create seamless digital workflows.",
     icon: "database",
     span: "normal",
-    tags: ["CRM Integrations", "API Integrations", "Webhooks", "Third-Party Services"],
+    tags: ["CRM Integrations", "API Integrations", "Databases", "Third-Party Services"],
     visual: "infra",
     isActive: true,
   },
@@ -258,6 +289,7 @@ function isTrustedServiceRow(r: ServiceRow): boolean {
   const title = (r.title ?? "").trim();
   if (!title || LEGACY_SERVICE_TITLES.has(title.toLowerCase())) return false;
   if (isStalePublicString(title) || isStalePublicString(r.description)) return false;
+  if (isSupersededCopy(r.description)) return false;
   return true;
 }
 
@@ -304,35 +336,28 @@ export const DEFAULT_PROCESS_STEPS: ProcessStepItem[] = [
     stepNumber: 1,
     title: "Discovery",
     description:
-      "We learn about your business, your goals and the problem you want to solve — and talk honestly about whether we're the right fit.",
+      "Understand the requirements, business goals, and challenges — and talk honestly about whether we're the right fit.",
   },
   {
     id: "default-step-2",
     stepNumber: 2,
     title: "Planning",
     description:
-      "We define the scope, choose a suitable architecture and agree a realistic roadmap before any development begins.",
+      "Define the technical approach, scope, and development roadmap before any development begins.",
   },
   {
     id: "default-step-3",
     stepNumber: 3,
     title: "Development",
     description:
-      "We build the solution in stages, with progress you can review — focused on clean, maintainable code.",
+      "Build, integrate, and test the solution — with progress you can review along the way.",
   },
   {
     id: "default-step-4",
     stepNumber: 4,
-    title: "Testing",
+    title: "Delivery & Support",
     description:
-      "We validate functionality, usability and performance, and fix what testing reveals before launch.",
-  },
-  {
-    id: "default-step-5",
-    stepNumber: 5,
-    title: "Launch & Support",
-    description:
-      "We deploy the solution, hand over documentation, and provide the ongoing support agreed for your project.",
+      "Deploy the solution and provide agreed post-launch assistance.",
   },
 ];
 
@@ -365,7 +390,7 @@ export const DEFAULT_CASE_STUDIES: CaseStudyItem[] = [
     architecture:
       "This website, with a Supabase-backed admin dashboard for managing content and a private inbox for project inquiries — designed and built in-house.",
     outcome:
-      "A working example of the quality of engineering we bring to client projects: fast, accessible, and easy to maintain.",
+      "A working example of the quality of engineering we bring to client projects: fast, accessible, and easy to maintain. This is the site you're browsing — try the assistant and the project inquiry form.",
     metric: "Internal Project",
     metricLabel: "",
     projectUrl: "https://github.com/bhupeshkd/kesarin-tech",
@@ -446,7 +471,37 @@ export async function getCaseStudies(): Promise<CaseStudyItem[]> {
     return DEFAULT_CASE_STUDIES;
   }
 }
-/** Delivery timeline steps, ordered. Falls back to defaults. */
+/**
+ * The canonical four-step process (Discovery → Planning → Development →
+ * Delivery & Support). The whole site — process section, FAQ, assistant —
+ * describes this same process, so a stored set that doesn't match it
+ * (e.g. the old five-step set with a separate Testing/Launch stage) is
+ * treated as legacy and the verified defaults render instead, until
+ * `supabase/update-brand-positioning.sql` rewrites the rows.
+ */
+const CANONICAL_STEPS: ReadonlyArray<readonly [string, string]> = [
+  ["discovery", "Understand the requirements, business goals, and challenges"],
+  ["planning", "Define the technical approach, scope, and development roadmap"],
+  ["development", "Build, integrate, and test the solution"],
+  ["delivery & support", "Deploy the solution and provide agreed post-launch assistance"],
+];
+
+function isCanonicalProcess(rows: ProcessStepRow[]): boolean {
+  if (rows.length !== CANONICAL_STEPS.length) return false;
+  return rows.every((r, i) => {
+    const [title, descriptionStart] = CANONICAL_STEPS[i];
+    return (
+      (r.title ?? "").trim().toLowerCase() === title &&
+      (r.description ?? "").trim().toLowerCase().startsWith(descriptionStart)
+    );
+  });
+}
+
+/**
+ * Delivery timeline steps, ordered. Falls back to defaults — and also falls
+ * back when the stored set isn't the canonical four-step process, so the
+ * site never contradicts itself.
+ */
 export async function getProcessSteps(): Promise<ProcessStepItem[]> {
   if (!isSupabaseConfigured()) return DEFAULT_PROCESS_STEPS;
   try {
@@ -456,7 +511,9 @@ export async function getProcessSteps(): Promise<ProcessStepItem[]> {
       .select("*")
       .order("sort_order", { ascending: true });
     if (error || !data || data.length === 0) return DEFAULT_PROCESS_STEPS;
-    return (data as ProcessStepRow[]).map((r) => ({
+    const rows = data as ProcessStepRow[];
+    if (!isCanonicalProcess(rows)) return DEFAULT_PROCESS_STEPS;
+    return rows.map((r) => ({
       id: r.id,
       stepNumber: r.step_number,
       title: r.title,

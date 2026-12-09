@@ -4,7 +4,7 @@
  * Floating bottom-right "Kesarin Tech Assistant".
  * Visitors type a question (or tap a suggestion); answers come instantly from the
  * built-in knowledge base in lib/assistant.ts (no API, works on static hosting), with
- * action buttons (start a project, jump to a section, email, WhatsApp) and follow-up
+ * action buttons (discuss your project, jump to a section, email, WhatsApp) and follow-up
  * suggestions. The conversation survives reloads for the browser session.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -294,7 +294,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
               onClick={startProject}
               className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold text-muted transition-colors hover:text-accent"
             >
-              Ready to talk? Start your project inquiry <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              Ready to talk? Discuss your project <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </section>
