@@ -1,6 +1,6 @@
 export const SITE = {
   name: "Kesarin Tech",
-  email: "hello@kesarintech.com",
+  email: "kesarintech@gmail.com",
   location: "India / Global Remote",
   /**
    * WhatsApp number in international format without "+" (e.g. "919876543210").

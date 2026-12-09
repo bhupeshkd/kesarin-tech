@@ -85,7 +85,6 @@ jobs:
             'BhuvTek'
             'bhuv-tek'
             'Explore Solutions'
-            'kesarintech@gmail.com'
             '70%'
             '148 tests'
             'tests passed'
@@ -114,7 +113,7 @@ jobs:
             'Custom Software Development'
             'Web Applications'
             'Business Integrations'
-            'kesarintech.com'
+            'gmail.com'
             '© 2026 Kesarin Tech'
           )
           for s in "${required[@]}"; do

@@ -35,7 +35,6 @@ set hero_badge          = 'SOFTWARE DEVELOPMENT · AI · AUTOMATION',
     contact_email       = case
       when contact_email is null or btrim(contact_email) = '' then 'hello@kesarintech.com'
       when contact_email ~* 'bhuv-?tek' then 'hello@kesarintech.com'
-      when contact_email ilike '%kesarintech@gmail.com%' then 'hello@kesarintech.com'
       else contact_email
     end
 where id = 1;

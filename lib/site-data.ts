@@ -81,8 +81,8 @@ function pick(value: string | null | undefined, fallback: string): string {
  * database, these checks simply stop matching anything.
  */
 const STALE_BRAND_RE = /bhuv-?tek/i;
-/** Old-brand / personal-Gmail addresses that must never be presented publicly. */
-const STALE_EMAIL_RE = /bhuvtek|bhuv-?tek|kesarintech@gmail\.com/i;
+/** Retired-brand addresses that must never be presented publicly. */
+const STALE_EMAIL_RE = /bhuvtek|bhuv-?tek/i;
 /**
  * Copy from the previous positioning that must not reach the public site if
  * the database still holds it: "founder-led" framing (the brief is
