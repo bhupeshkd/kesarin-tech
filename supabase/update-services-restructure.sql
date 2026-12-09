@@ -44,6 +44,7 @@ where title = 'AI & Workflow Automation';
 
 update public.services
 set is_active = false
+where title = 'Business Integrations';
 
 -- 2. Insert any canonical services still missing ------------------------------
 insert into public.services (title, description, span, icon, tags, visual, sort_order, is_active)
@@ -76,5 +77,3 @@ where title not in (
   'Internal Dashboards & Business Systems',
   'Business Automation & AI Solutions'
 );
-
-where title = 'Business Integrations';
