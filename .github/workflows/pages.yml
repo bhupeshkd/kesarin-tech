@@ -46,6 +46,23 @@ jobs:
         run: |
           rm -rf app/admin app/api proxy.ts
 
+      # Write the public Supabase config to .env.local so the build reads it
+      # exactly like a local build. (Passing the same values only via step env
+      # failed once: the prerender fell back to placeholder/stale content and
+      # the stale site deployed silently. The audit step below now fails the
+      # deploy in that situation instead of shipping stale content.)
+      - name: Write site environment (.env.local)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
+        run: |
+          cat > .env.local <<EOF
+          NEXT_PUBLIC_SUPABASE_URL=$NEXT_PUBLIC_SUPABASE_URL
+          NEXT_PUBLIC_SUPABASE_ANON_KEY=$NEXT_PUBLIC_SUPABASE_ANON_KEY
+          NEXT_PUBLIC_WHATSAPP_NUMBER=$NEXT_PUBLIC_WHATSAPP_NUMBER
+          EOF
+
       - name: Build static export
         run: npm run build
         env:
@@ -53,6 +70,59 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
+
+      # Hard gate: the exported homepage must never ship the retired brand or
+      # unverified numeric claims (e.g. if the database is stale or the
+      # Supabase build config is missing). lib/site-data.ts already guards
+      # rendering; this catches any other path that could reintroduce them.
+      # Note: "--reveal-delay:120ms" etc. are CSS animation delays, not claims,
+      # so the ban targets claim-shaped strings only.
+      - name: Audit exported site for stale brand/claims
+        run: |
+          fail=0
+          banned=(
+            'bhuvtek'
+            'BhuvTek'
+            'bhuv-tek'
+            '70%'
+            '148 tests'
+            'tests passed'
+            '87ms'
+            'p95'
+            'Administrative Time'
+            'reduction in manual admin'
+            'Full-Stack Web'
+            'High-Converting'
+            'AI Agents & Workflow'
+            'AI & Intelligent Automation'
+            'SaaS products'
+          )
+          for s in "${banned[@]}"; do
+            if grep -rFq -- "$s" out/index.html; then
+              echo "::error::Stale content found in exported homepage: $s"
+              fail=1
+            fi
+          done
+          required=(
+            'Technology Built With Purpose'
+            'AI &amp; Workflow Automation'
+            'Custom Software Development'
+            'Web Applications'
+            'Business Integrations'
+            'kesarintech.com'
+            '© 2026 Kesarin Tech'
+          )
+          for s in "${required[@]}"; do
+            if ! grep -Fq -- "$s" out/index.html; then
+              echo "::error::Required content missing from exported homepage: $s"
+              fail=1
+            fi
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "Export audit FAILED — refusing to deploy stale/unverified content."
+            exit 1
+          fi
+          echo "Export audit passed: no stale brand/claims; required positioning present."
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

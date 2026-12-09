@@ -11,6 +11,12 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string>("");
   const progressRef = useRef<HTMLDivElement>(null);
+  // Return keyboard focus to the menu button when the drawer closes.
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeMenu = () => {
+    setOpen(false);
+    menuButtonRef.current?.focus();
+  };
 
   // Header state + reading-progress bar (progress is written straight to the DOM, no re-render)
   useEffect(() => {
@@ -49,7 +55,9 @@ export function Navbar() {
   // Lock body scroll + close on Escape while the drawer is open
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeMenu();
+    };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
     return () => {
@@ -94,6 +102,7 @@ export function Navbar() {
           <ThemeToggle />
           <a
             href="#contact"
+            data-open-project
             className="inline-flex items-center gap-2 rounded-xl bg-navy px-4.5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-px hover:bg-[#143757] dark:bg-accent dark:hover:bg-[#ea6a0c]"
           >
             Start a Project <ArrowRight className="h-4 w-4" />
@@ -104,6 +113,7 @@ export function Navbar() {
           <ThemeToggle />
           <button
             type="button"
+            ref={menuButtonRef}
             onClick={() => setOpen(true)}
             aria-label="Open menu"
             aria-expanded={open}
@@ -121,13 +131,14 @@ export function Navbar() {
       />
     </header>
 
-      {/* Mobile drawer — rendered outside <header> because backdrop-filter would trap position:fixed */}
+      {/* Mobile drawer — rendered outside <header> because backdrop-filter would trap position:fixed.
+          z-[70] keeps it above the floating assistant button (z-[60]) so nothing covers its CTA. */}
       <div
-        className={`fixed inset-0 z-50 lg:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`}
+        className={`fixed inset-0 z-[70] lg:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`}
         aria-hidden={!open}
       >
         <div
-          onClick={() => setOpen(false)}
+          onClick={closeMenu}
           className={`absolute inset-0 bg-slate-950/40 backdrop-blur-sm transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
         />
         <aside
@@ -143,7 +154,7 @@ export function Navbar() {
             <Logo />
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={closeMenu}
               aria-label="Close menu"
               className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-line text-ink"
             >
@@ -169,6 +180,7 @@ export function Navbar() {
           </div>
           <a
             href="#contact"
+            data-open-project
             onClick={() => setOpen(false)}
             className="mt-auto inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3.5 text-sm font-semibold text-white"
           >

@@ -45,6 +45,8 @@ export function Hero({ settings }: { settings: SiteSettings }) {
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <a
               href={primaryHref}
+              // A primary CTA pointing at the inquiry form opens it as a popup instead
+              data-open-project={primaryHref === "#contact" ? "" : undefined}
               className="group inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_30px_-10px_rgba(249,115,22,0.7)] transition-all hover:-translate-y-0.5 hover:bg-[#ea6a0c]"
             >
               {settings.primaryCtaLabel}

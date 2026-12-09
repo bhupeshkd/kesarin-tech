@@ -34,7 +34,7 @@ export function Footer({ settings = FALLBACK_SETTINGS }: { settings?: SiteSettin
     <footer className="border-t border-line bg-surface">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:grid-cols-2 sm:px-8 lg:grid-cols-[1.4fr_1fr_1.2fr_1fr]">
         <div>
-          <Logo />
+          <Logo variant="full" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-muted">
             A founder-led technology startup building custom software, web applications and practical AI automation —
             with purpose, and in the open.
@@ -96,9 +96,8 @@ export function Footer({ settings = FALLBACK_SETTINGS }: { settings?: SiteSettin
       </div>
 
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-6 text-center text-xs text-muted sm:flex-row sm:px-8 sm:text-left">
+        <div className="mx-auto flex max-w-7xl items-center justify-center px-5 py-6 text-center text-xs text-muted sm:px-8">
           <p>{settings.footerCopyright}</p>
-          <p className="text-muted/80">India · Working remotely, worldwide</p>
         </div>
       </div>
     </footer>

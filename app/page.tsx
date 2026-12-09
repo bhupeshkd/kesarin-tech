@@ -10,6 +10,7 @@ import { FAQ } from "@/components/sections/FAQ";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/sections/Footer";
 import AssistantWidget from "@/components/sections/AssistantWidget";
+import { ProjectModal } from "@/components/ProjectModal";
 import { SITE_URL } from "@/lib/seo";
 import { toJsonLd } from "@/lib/json-ld";
 import {
@@ -46,12 +47,12 @@ export default async function Home() {
     "@type": "ProfessionalService",
     name: "Kesarin Tech",
     url: SITE_URL,
-    logo: `${SITE_URL}/favicon.svg`,
+    logo: `${SITE_URL}/brand/kesarin-logo-512.png`,
     email: settings.contactEmail,
     description: settings.subheadline,
     areaServed: "Worldwide",
     address: { "@type": "PostalAddress", addressCountry: "IN" },
-    knowsAbout: ["Custom software development", "AI agents", "Workflow automation", "Web applications", "CRM solutions", "Next.js", "Python", "PostgreSQL", "Supabase"],
+    knowsAbout: ["Custom software development", "AI & workflow automation", "Web applications", "Business integrations", "Next.js", "Python", "PostgreSQL", "Supabase"],
   };
 
   return (
@@ -61,7 +62,7 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: toJsonLd(orgJsonLd) }}
       />
       <Navbar />
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Hero settings={settings} />
         <Services services={services} />
         <Building cases={cases} />
@@ -73,7 +74,8 @@ export default async function Home() {
         <Contact settings={settings} />
       </main>
       <Footer settings={settings} />
-      <AssistantWidget />
+      <AssistantWidget contactEmail={settings.contactEmail} whatsappNumber={settings.whatsappNumber} />
+      <ProjectModal contactEmail={settings.contactEmail} />
     </>
   );
 }

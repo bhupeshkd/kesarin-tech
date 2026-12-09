@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const alt = "Kesarin Tech | Technology Built With Purpose";
@@ -6,11 +8,12 @@ export const contentType = "image/png";
 // Fully static (build-time rendered) — also required for `output: "export"`.
 export const dynamic = "force-static";
 
+// The official dark-background logo (transparent PNG), read once at build time.
+const logoData = await readFile(join(process.cwd(), "public/brand/kesarin-logo-dark.png"), "base64");
+const logoSrc = `data:image/png;base64,${logoData}`;
+
 // Statically generated at build time. Social preview for LinkedIn, X, WhatsApp, Slack.
 export default function OpengraphImage() {
-  const nodes = [
-    [930, 140], [1040, 220], [1080, 360], [1010, 480], [880, 520], [770, 430], [760, 280], [850, 180], [960, 330],
-  ];
   return new ImageResponse(
     (
       <div
@@ -24,58 +27,22 @@ export default function OpengraphImage() {
           fontFamily: "sans-serif",
         }}
       >
-        {/* constellation */}
-        {nodes.map(([x, y], i) => (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: x,
-              top: y,
-              width: i % 3 === 0 ? 22 : 14,
-              height: i % 3 === 0 ? 22 : 14,
-              borderRadius: 999,
-              background: i % 3 === 0 ? "#f97316" : "#38bdf8",
-              boxShadow: i % 3 === 0 ? "0 0 40px #f97316" : "0 0 24px #38bdf8",
-            }}
-          />
-        ))}
+        {/* soft brand glow behind the logo */}
         <div
           style={{
             position: "absolute",
-            left: 790,
-            top: 170,
-            width: 300,
-            height: 300,
+            left: 700,
+            top: 70,
+            width: 480,
+            height: 480,
             borderRadius: 999,
-            border: "2px solid rgba(56,189,248,0.35)",
+            background: "radial-gradient(circle, rgba(249,115,22,0.18) 0%, rgba(249,115,22,0) 70%)",
           }}
         />
 
-        <div style={{ display: "flex", flexDirection: "column", padding: "72px 80px", width: 760 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <div
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: 16,
-                background: "#0f2942",
-                border: "2px solid #38bdf8",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 30,
-                fontWeight: 800,
-              }}
-            >
-              KT
-            </div>
-            <div style={{ fontSize: 34, fontWeight: 700 }}>Kesarin Tech</div>
-          </div>
-
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 80px", width: 700 }}>
           <div
             style={{
-              marginTop: 56,
               display: "flex",
               fontSize: 18,
               letterSpacing: 3,
@@ -91,6 +58,11 @@ export default function OpengraphImage() {
           <div style={{ marginTop: 28, fontSize: 24, color: "#94a3b8", lineHeight: 1.4 }}>
             Custom software · Web applications · AI &amp; workflow automation
           </div>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 500 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders plain <img> */}
+          <img src={logoSrc} width={416} height={470} alt="" />
         </div>
       </div>
     ),

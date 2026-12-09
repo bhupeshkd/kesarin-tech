@@ -65,29 +65,99 @@ function pick(value: string | null | undefined, fallback: string): string {
   return v.length > 0 ? v : fallback;
 }
 
+/**
+ * Stale-database guard.
+ *
+ * The public site reads content from Supabase at build time (GitHub Pages)
+ * or via ISR (server deploy). If the database still holds pre-rebrand rows
+ * (old brand name/email, headline, legacy service titles, or numeric
+ * "performance metric" copy on case studies), those stale strings must NOT
+ * reach the public site — this codebase is the verified source of truth.
+ *
+ * Genuine current content continues to win for every field that passes:
+ * legitimately edited emails, headlines, subheadlines, footers, service
+ * rows, tech rows and internal-build entries all render as stored. Once
+ * `supabase/update-website-redesign.sql` has been run against the live
+ * database, these checks simply stop matching anything.
+ */
+const STALE_BRAND_RE = /bhuv-?tek/i;
+/** Old-brand email addresses that must never be presented publicly. */
+const STALE_EMAIL_RE = /bhuvtek|bhuv-?tek/i;
+/** Numeric performance claims (latency, test counts, percentages) that are
+ *  not verified measurements — never render them as facts. */
+const UNSUPPORTED_CLAIM_RE =
+  /(\d+\s*(tests?|passed|ms\b|milliseconds?|%|percent)|p95|p99|latency|reduction in|24\/7)/i;
+
+/** True when a string still carries the retired brand or an unverified claim. */
+function isStalePublicString(value: string | null | undefined): boolean {
+  const v = (value ?? "").trim();
+  if (!v) return false;
+  return STALE_BRAND_RE.test(v) || UNSUPPORTED_CLAIM_RE.test(v);
+}
+
+/** Pick a DB field, falling back to the verified default when stale/empty. */
+function trusted(value: string | null | undefined, fallback: string): string {
+  const v = (value ?? "").trim();
+  if (!v || isStalePublicString(v)) return fallback;
+  return v;
+}
+
+/** Email is trusted unless it is the retired-brand address. */
+function trustedEmail(value: string | null | undefined): string {
+  const v = (value ?? "").trim();
+  if (!v || STALE_EMAIL_RE.test(v)) return DEFAULT_SETTINGS.contactEmail;
+  return v;
+}
+
+/** Footer copyright: keep the DB value, but never a retired-brand line. */
+function trustedCopyright(value: string | null | undefined): string {
+  const v = (value ?? "").trim();
+  if (!v || STALE_BRAND_RE.test(v)) return DEFAULT_SETTINGS.footerCopyright;
+  return v;
+}
+
 function rowToSettings(row: SiteSettingsRow | null): SiteSettings {
   if (!row) return DEFAULT_SETTINGS;
   return {
-    heroBadge: pick(row.hero_badge, DEFAULT_SETTINGS.heroBadge),
-    headline: pick(row.headline, DEFAULT_SETTINGS.headline),
-    headlineAccent: pick(row.headline_accent, DEFAULT_SETTINGS.headlineAccent),
-    subheadline: pick(row.subheadline, DEFAULT_SETTINGS.subheadline),
-    primaryCtaLabel: pick(row.primary_cta_label, DEFAULT_SETTINGS.primaryCtaLabel),
-    primaryCtaHref: pick(row.primary_cta_href, DEFAULT_SETTINGS.primaryCtaHref),
-    secondaryCtaLabel: pick(row.secondary_cta_label, DEFAULT_SETTINGS.secondaryCtaLabel),
-    secondaryCtaHref: pick(row.secondary_cta_href, DEFAULT_SETTINGS.secondaryCtaHref),
-    contactEmail: pick(row.contact_email, DEFAULT_SETTINGS.contactEmail),
+    heroBadge: trusted(row.hero_badge, DEFAULT_SETTINGS.heroBadge),
+    headline: trusted(row.headline, DEFAULT_SETTINGS.headline),
+    headlineAccent: trusted(
+      row.headline_accent,
+      DEFAULT_SETTINGS.headlineAccent,
+    ),
+    subheadline: trusted(row.subheadline, DEFAULT_SETTINGS.subheadline),
+    primaryCtaLabel: trusted(
+      row.primary_cta_label,
+      DEFAULT_SETTINGS.primaryCtaLabel,
+    ),
+    primaryCtaHref: trusted(
+      row.primary_cta_href,
+      DEFAULT_SETTINGS.primaryCtaHref,
+    ),
+    secondaryCtaLabel: trusted(
+      row.secondary_cta_label,
+      DEFAULT_SETTINGS.secondaryCtaLabel,
+    ),
+    secondaryCtaHref: trusted(
+      row.secondary_cta_href,
+      DEFAULT_SETTINGS.secondaryCtaHref,
+    ),
+    contactEmail: trustedEmail(row.contact_email),
     whatsappNumber:
       (row.whatsapp_number ?? "").replace(/[^\d]/g, "") ||
       DEFAULT_SETTINGS.whatsappNumber,
-    location: pick(row.location, DEFAULT_SETTINGS.location),
-    footerCopyright: pick(row.footer_copyright, DEFAULT_SETTINGS.footerCopyright),
+    location: trusted(row.location, DEFAULT_SETTINGS.location),
+    footerCopyright: trustedCopyright(row.footer_copyright),
     autoRotateSpeed:
       typeof row.auto_rotate_speed === "number" &&
       Number.isFinite(row.auto_rotate_speed)
         ? row.auto_rotate_speed
         : DEFAULT_SETTINGS.autoRotateSpeed,
-    showHudBadges: row.show_hud_badges ?? DEFAULT_SETTINGS.showHudBadges,
+    // HUD badges carry decorative "AI & Automation / Interactive model"
+    // chips. Keep them off publicly — a stale `true` from the old design
+    // must not resurrect them. (Validated admins can still see the hero
+    // visual itself; the badges are pure decoration.)
+    showHudBadges: false,
   };
 }
 
@@ -166,6 +236,31 @@ export const DEFAULT_SERVICES: ServiceItem[] = [
   },
 ];
 
+/**
+ * Legacy service titles from the pre-rebrand database. When a stored row
+ * still carries one of these (or its description contains retired-brand
+ * text / unverified numeric claims), the whole row is untrusted and the
+ * verified defaults render instead. Current titles ("AI & Workflow
+ * Automation", "Custom Software Development", "Web Applications",
+ * "Business Integrations") pass through untouched.
+ */
+const LEGACY_SERVICE_TITLES = new Set([
+  "ai & intelligent automation",
+  "ai agents & workflow automation",
+  "full-stack web & saas engineering",
+  "high-converting business websites",
+  "cloud, databases & system integrations",
+  "business technology solutions",
+  "web development",
+]);
+
+function isTrustedServiceRow(r: ServiceRow): boolean {
+  const title = (r.title ?? "").trim();
+  if (!title || LEGACY_SERVICE_TITLES.has(title.toLowerCase())) return false;
+  if (isStalePublicString(title) || isStalePublicString(r.description)) return false;
+  return true;
+}
+
 /** Active services, ordered for the bento grid. Falls back to defaults. */
 export async function getServices(): Promise<ServiceItem[]> {
   if (!isSupabaseConfigured()) return DEFAULT_SERVICES;
@@ -177,7 +272,11 @@ export async function getServices(): Promise<ServiceItem[]> {
       .eq("is_active", true)
       .order("sort_order", { ascending: true });
     if (error || !data || data.length === 0) return DEFAULT_SERVICES;
-    return (data as ServiceRow[]).map((r) => ({
+    const rows = data as ServiceRow[];
+    // Any stale row poisons the set: render the verified four instead of
+    // mixing new copy with legacy titles/claims.
+    if (rows.some((r) => !isTrustedServiceRow(r))) return DEFAULT_SERVICES;
+    return rows.slice(0, 4).map((r) => ({
       id: r.id,
       title: r.title,
       description: r.description,
@@ -300,7 +399,24 @@ export const DEFAULT_CASE_STUDIES: CaseStudyItem[] = [
   },
 ];
 
-/** Published solution blueprints (case_studies table) only. Falls back to defaults. */
+/**
+ * A stored case-study row is only public-safe when its `metric` is an
+ * honest status label and none of its copy carries the retired brand or
+ * unverified numeric claims (the old design's "70% reduction", "148 tests
+ * passed", "p95 87ms" style metrics). Anything else is legacy demo content.
+ */
+const STATUS_LABEL_RE = /^(internal project|prototype|experiment|concept|in development)$/i;
+
+function isTrustedCaseRow(r: CaseStudyRow): boolean {
+  const metric = (r.metric ?? "").trim();
+  if (!STATUS_LABEL_RE.test(metric)) return false;
+  const copy = [r.title, r.problem, r.architecture, r.outcome, r.metric_label]
+    .map((s) => s ?? "")
+    .join(" ");
+  return !isStalePublicString(copy);
+}
+
+/** Published internal builds (case_studies table) only. Falls back to defaults. */
 export async function getCaseStudies(): Promise<CaseStudyItem[]> {
   if (!isSupabaseConfigured()) return DEFAULT_CASE_STUDIES;
   try {
@@ -311,7 +427,11 @@ export async function getCaseStudies(): Promise<CaseStudyItem[]> {
       .eq("is_published", true)
       .order("sort_order", { ascending: true });
     if (error || !data || data.length === 0) return DEFAULT_CASE_STUDIES;
-    return (data as CaseStudyRow[]).map((r) => ({
+    const rows = (data as CaseStudyRow[]).filter(isTrustedCaseRow);
+    // If every stored row is legacy demo content, show the verified
+    // internal builds instead of an empty/misleading section.
+    if (rows.length === 0) return DEFAULT_CASE_STUDIES;
+    return rows.map((r) => ({
       id: r.id,
       title: r.title,
       tags: Array.isArray(r.tags) ? r.tags : [],
@@ -383,7 +503,12 @@ export async function getTechStack(): Promise<TechStackItem[]> {
       .eq("is_visible", true)
       .order("sort_order", { ascending: true });
     if (error || !data || data.length === 0) return DEFAULT_TECH_STACK;
-    return (data as TechStackRow[]).map((r) => ({
+    // Drop any stale rows (retired brand / unverified claims in the label).
+    const rows = (data as TechStackRow[]).filter(
+      (r) => !isStalePublicString(r.name) && !isStalePublicString(r.category),
+    );
+    if (rows.length === 0) return DEFAULT_TECH_STACK;
+    return rows.map((r) => ({
       id: r.id,
       name: r.name,
       category: r.category ?? "",
