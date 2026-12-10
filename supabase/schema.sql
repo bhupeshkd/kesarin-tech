@@ -203,6 +203,8 @@ drop policy if exists "Public can start assistant conversations"            on p
 drop policy if exists "Public can update assistant conversation progress" on public.assistant_conversations;
 drop policy if exists "Admins can read assistant conversations"             on public.assistant_conversations;
 drop policy if exists "Admins can manage assistant conversations"         on public.assistant_conversations;
+drop policy if exists "Admins can update assistant conversations"         on public.assistant_conversations;
+drop policy if exists "Admins can delete assistant conversations"         on public.assistant_conversations;
 drop policy if exists "Public can add assistant messages"                   on public.assistant_messages;
 drop policy if exists "Admins can read assistant messages"                on public.assistant_messages;
 drop policy if exists "Admins can delete assistant messages"              on public.assistant_messages;
@@ -269,9 +271,14 @@ create policy "Public can update assistant conversation progress"
   using (true) with check (true);
 create policy "Admins can read assistant conversations"
   on public.assistant_conversations for select to authenticated using (true);
-create policy "Admins can manage assistant conversations"
-  on public.assistant_conversations for update, delete to authenticated
+-- PostgreSQL policies are per-command, so UPDATE and DELETE need separate
+-- policies (FOR UPDATE, DELETE is a syntax error).
+create policy "Admins can update assistant conversations"
+  on public.assistant_conversations for update to authenticated
   using (true) with check (true);
+create policy "Admins can delete assistant conversations"
+  on public.assistant_conversations for delete to authenticated
+  using (true);
 
 -- assistant_messages: public may append; only signed-in admins may read.
 create policy "Public can add assistant messages"
