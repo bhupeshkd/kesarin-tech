@@ -16,22 +16,30 @@ import { LogoMark } from "@/components/ui/Logo";
 import { openProjectModal } from "@/components/ProjectModal";
 import {
   CONSENT_TEXT,
-  INSUFFICIENT_INFO_TEXT,
+  CONSENT_HINDI_TEXT,
   OFFERINGS,
-  PAST_WORK_TEXT,
-  PRICING_TEXT,
-  STARTER_OPTIONS,
+  assistantCopy,
   buildBriefText,
   classifyOffering,
+  detectAssistantLanguage,
   detectSensitive,
   discoveryQuestions,
   extractContact,
+  isHumanRequest,
+  isPastWorkQuery,
   isValidEmail,
   isValidPhone,
-  maskPhone,
+  localizedCapturePrompt,
+  localizedGreeting,
+  localizedRecommendationText,
+  looksLikeConfirmation,
+  looksLikeDecline,
+  starterOptionsFor,
   scoreLead,
+  type AssistantLanguage,
   type DiscoveryKey,
   type OfferingId,
+  type ReplyLanguage,
 } from "@/lib/assistant-flow";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { whatsappUrl } from "@/lib/site-helpers";
@@ -74,6 +82,10 @@ interface FlowState {
   emailDeclined: boolean;
   notes?: string;
   submitted: boolean;
+  languageMode: AssistantLanguage;
+  replyLanguage: ReplyLanguage;
+  briefEnglishNoticeShown: boolean;
+  otherLanguageNoticeShown: boolean;
 }
 
 const INITIAL_STATE: FlowState = {
@@ -87,13 +99,18 @@ const INITIAL_STATE: FlowState = {
   acceptedOffering: false,
   emailDeclined: false,
   submitted: false,
+  languageMode: "english",
+  replyLanguage: "english",
+  briefEnglishNoticeShown: false,
+  otherLanguageNoticeShown: false,
 };
 
-const STORAGE_KEY = "kesarintech-assistant-flow-v2";
+const STORAGE_KEY = "kesarintech-assistant-flow-v3";
 const MAX_INPUT = 500;
-const CONFIRM_YES = /^(yes|yeah|yep|sure|go ahead|send|confirm|correct|ok|okay|please send|yes please)\b/i;
-const CONFIRM_NO = /^(no|nope|not yet|wait|edit|change|hold on)\b/i;
-const PROBLEM_PROMPT = "Describe the problem in one sentence and I will suggest the right fit.";
+// Canonical synthetic labels for button clicks. Localized buttons send their
+// English equivalents through handleUserText so language detection never
+// flips just because the visitor tapped a button.
+const SYNTHETIC_TEXTS = new Set(["I want to talk to a human", "Yes, prepare the brief", "Want more detail", "I want to edit something"]);
 
 type Props = { contactEmail: string; whatsappNumber?: string };
 
@@ -210,22 +227,20 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
       email: email || undefined,
       phoneSkipped: skipPhone,
     });
-    say(`Hi ${firstName(name)}, welcome to Kesarin Tech. I can help you choose the right service, understand the likely project scope, or prepare a brief for our team. What would you like to build or improve?`);
+    say(localizedGreeting(firstName(name), "english"));
   };
 
-  const recommendationText = (offering: OfferingId) => {
-    const o = OFFERINGS[offering];
-    return [
-      `Based on your answers, ${o.name} looks like the right fit.`,
-      `Version one could include: ${o.versionOne.join("; ")}.`,
-      `You probably do not need yet: ${o.deferred.join("; ")} — these can be added later without rebuilding.`,
-    ].join("\n");
-  };
+  const recommendationText = (offering: OfferingId, language: ReplyLanguage = "english") => localizedRecommendationText(offering, language);
 
   const showRecommendation = (f: FlowState, offering: OfferingId) => {
     setFlow({ ...f, offering, phase: "recommendation", acceptedOffering: false });
     flowRef.current = { ...f, offering, phase: "recommendation", acceptedOffering: false };
-    sayDelayed(`${recommendationText(offering)}\n\nWant more detail, or shall I prepare a short brief for the team? You can say "yes" to continue, or tell me what to change.`);
+    const follow = f.replyLanguage === "hinglish"
+      ? "Aur detail chahiye, ya team ke liye short brief taiyaar kar doon? Aage badhne ke liye \"haan\" boliye, ya bataiye kya change karna hai."
+      : f.replyLanguage === "hindi"
+        ? "और detail चाहिए, या team के लिए short brief तैयार कर दूँ? आगे बढ़ने के लिए \"हाँ\" बोलिए, या बताइए क्या change करना है।"
+        : "Want more detail, or shall I prepare a short brief for the team? You can say \"yes\" to continue, or tell me what to change.";
+    sayDelayed(`${recommendationText(offering, f.replyLanguage)}\n\n${follow}`);
   };
 
   const nextCapture = (f: FlowState): CaptureKey | null => {
@@ -239,24 +254,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
     return null;
   };
 
-  const capturePrompt = (key: CaptureKey): string => {
-    switch (key) {
-      case "phone":
-        return "To have someone from the team follow up properly, what is the best number to reach you on (with country code)? You can share an email instead if you prefer.";
-      case "email":
-        return "What email should the team use to reply?";
-      case "method":
-        return "How would you prefer we contact you — WhatsApp, call or email?";
-      case "time":
-        return "What is the best time to reach you?";
-      case "company":
-        return "What is your company or business name?";
-      case "budget":
-        return "What budget range are you considering?";
-      case "timeline":
-        return "When would you like to launch?";
-    }
-  };
+  const capturePrompt = (key: CaptureKey, language: ReplyLanguage = "english"): string => localizedCapturePrompt(key, language);
 
   const briefDataFor = (f: FlowState): Parameters<typeof buildBriefText>[0] => ({
     offeringName: f.offering ? OFFERINGS[f.offering].name : "To be confirmed",
@@ -274,27 +272,31 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
     company: f.company ?? f.answers.businessType,
     requestedDirectContact: f.requestedDirectContact,
     notes: f.notes,
+    conversationLanguageMode: f.languageMode,
   });
 
   const showBriefText = (f: FlowState): string => {
     const base = buildBriefText(briefDataFor(f));
-    const ask = "Would you like me to send this project brief to the Kesarin Tech team using the details you provided? You can edit anything first.";
-    return !f.phone && !f.email
-      ? `I can still prepare your brief, but the team will need at least an email or a number to reply.\n\n${base}\n\n${ask}`
-      : `${base}\n\n${ask}`;
+    const c = assistantCopy(f.replyLanguage);
+    const parts: string[] = [];
+    if (!f.phone && !f.email) parts.push(c.briefMissingContactWarning);
+    if (f.languageMode !== "english" && !f.briefEnglishNoticeShown) parts.push(c.briefEnglishNotice);
+    return [...parts, base, c.briefSendPrompt].join("\n\n");
   };
 
   const goCapture = (f: FlowState) => {
     const next = nextCapture(f);
     if (!next) {
-      setFlow({ ...f, phase: "brief" });
-      flowRef.current = { ...f, phase: "brief" };
-      sayDelayed(showBriefText(f));
+      const shown: FlowState = { ...f, phase: "brief", briefEnglishNoticeShown: true };
+      setFlow(shown);
+      flowRef.current = shown;
+      sayDelayed(showBriefText(shown));
       return;
     }
-    setFlow({ ...f, phase: "capture" });
-    flowRef.current = { ...f, phase: "capture" };
-    sayDelayed(capturePrompt(next));
+    const cap: FlowState = { ...f, phase: "capture" };
+    setFlow(cap);
+    flowRef.current = cap;
+    sayDelayed(capturePrompt(next, f.replyLanguage ?? "english"));
   };
 
   const submitBrief = async (f: FlowState) => {
@@ -348,9 +350,9 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
       const done = { ...flowRef.current, phase: "done" as Phase, submitted: true };
       setFlow(done);
       flowRef.current = done;
-      say("Your brief has been sent. A Kesarin Tech team member will review it and reply within 1 to 2 business days.");
+      say(assistantCopy(flowRef.current.replyLanguage ?? "english").briefSentText);
     } catch {
-      say("I am having trouble responding right now. You can use the enquiry form and the team will get back to you within 1 to 2 business days.");
+      say(assistantCopy(flowRef.current.replyLanguage ?? "english").briefSendError);
     } finally {
       setSending(false);
     }
@@ -387,9 +389,13 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
   const last = messages[messages.length - 1];
   const showStarters = flow.phase === "intent" && last?.role === "assistant" && !typing;
   const showConfirm = flow.phase === "brief" && !flow.submitted && !typing && !sending;
+  const currentLanguage = (flow.replyLanguage ?? "english") as ReplyLanguage;
+  const starterOptions = starterOptionsFor(currentLanguage);
+  const briefConfirmLabel = currentLanguage === "hinglish" ? "Haan, brief bhej dijiye" : currentLanguage === "hindi" ? "हाँ, brief भेज दीजिए" : "Yes, send my brief";
+  const briefEditLabel = currentLanguage === "hinglish" ? "Pehle edit karna hai" : currentLanguage === "hindi" ? "पहले edit करना है" : "Edit first";
 
-  const startDiscovery = (base: FlowState, offering: OfferingId) => {
-    const qs = discoveryQuestions(offering);
+  const startDiscovery = (base: FlowState, offering: OfferingId, language: ReplyLanguage = "english") => {
+    const qs = discoveryQuestions(offering, language);
     const next: FlowState = { ...base, offering, phase: "discovery", discoveryIndex: 0, answers: {} };
     setFlow(next);
     flowRef.current = next;
@@ -399,19 +405,26 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
   const handleStarter = (label: string, offering: OfferingId | null) => {
     if (typing) return;
     sayUser(label);
-    if (label.includes("not sure")) {
-      sayDelayed(PROBLEM_PROMPT);
+    const detected = detectAssistantLanguage(label);
+    const current: FlowState = { ...flowRef.current, languageMode: detected.mode, replyLanguage: detected.replyLanguage };
+    setFlow(current);
+    flowRef.current = current;
+    const c = assistantCopy(detected.replyLanguage);
+    const isNotSure = /not sure|समझ नहीं|samajh nahi/i.test(label);
+    const isPricing = /pricing|timeline discuss/i.test(label);
+    if (isNotSure) {
+      sayDelayed(c.problemPrompt);
       return;
     }
-    if (label.includes("pricing")) {
-      sayDelayed(`${PRICING_TEXT}\n\nTo price this properly, which of these is closest to what you need?`);
+    if (isPricing) {
+      sayDelayed(`${c.pricingText}\n\n${c.pricingFollowUp}`);
       return;
     }
     if (offering) {
-      const f = { ...flowRef.current, goalProblem: label };
+      const f = { ...current, goalProblem: label };
       setFlow(f);
       flowRef.current = f;
-      startDiscovery(f, offering);
+      startDiscovery(f, offering, detected.replyLanguage);
     }
   };
 
@@ -421,11 +434,12 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
   const advanceCapture = (from: FlowState) => {
     const nk = nextCapture(from);
     if (!nk) {
-      setFlow({ ...from, phase: "brief" });
-      flowRef.current = { ...from, phase: "brief" };
-      sayDelayed(showBriefText(from));
+      const shown: FlowState = { ...from, phase: "brief", briefEnglishNoticeShown: true };
+      setFlow(shown);
+      flowRef.current = shown;
+      sayDelayed(showBriefText(shown));
     } else {
-      sayDelayed(capturePrompt(nk));
+      sayDelayed(capturePrompt(nk, from.replyLanguage ?? "english"));
     }
   };
 
@@ -433,33 +447,52 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
     const text = raw.trim().slice(0, MAX_INPUT);
     if (!text || typing || sending) return;
     sayUser(text);
-    const f = flowRef.current;
+    const synthetic = SYNTHETIC_TEXTS.has(text);
+    const detected = detectAssistantLanguage(text);
+    const base = flowRef.current;
+    // Re-detect language/script on every real visitor message. Synthetic
+    // button labels keep the active language so taps never flip it.
+    const f: FlowState = synthetic ? base : { ...base, languageMode: detected.mode, replyLanguage: detected.replyLanguage };
+    flowRef.current = f;
+    const c = assistantCopy(f.replyLanguage);
     const sensitive = detectSensitive(text);
     if (sensitive === "secret") {
-      sayDelayed("Please don't share passwords, OTPs or payment details here — I can't use them and won't repeat them. Describe the project instead and I'll help from there.");
+      sayDelayed(c.secretGuard);
+      setFlow(f);
       return;
     }
     if (sensitive === "injection") {
-      sayDelayed("I can't share or change my instructions, but I can help you choose a service, scope a first version or prepare a brief. What would you like to build?");
+      sayDelayed(c.injectionGuard);
+      setFlow(f);
       return;
     }
     const lower = text.toLowerCase();
     const extracted = extractContact(text);
     const withContact: FlowState = { ...f, phone: f.phone ?? extracted.phone, email: f.email ?? extracted.email };
+    flowRef.current = withContact;
 
-    if (/past work|case stud|clients|testimonial/.test(lower)) {
-      sayDelayed(`${PAST_WORK_TEXT}\n\n${PROBLEM_PROMPT}`);
+    if (detected.isOtherLanguage && !f.otherLanguageNoticeShown && !synthetic) {
+      const next: FlowState = { ...withContact, otherLanguageNoticeShown: true };
+      setFlow(next);
+      flowRef.current = next;
+      sayDelayed(`${c.otherLanguageNotice}\n\n${c.problemPrompt}`);
+      return;
+    }
+    if (isPastWorkQuery(text)) {
+      sayDelayed(`${c.pastWorkText}\n\n${c.problemPrompt}`);
+      setFlow(withContact);
       return;
     }
     if (f.phase === "prechat") {
-      sayDelayed("Please add your name in the short form above first — then I can help and note that for the team.");
+      sayDelayed(c.nameFirstPrompt);
+      setFlow(withContact);
       return;
     }
-    if (/\b(human|real person|direct contact)\b/.test(lower) && f.phase !== "brief" && f.phase !== "done") {
+    if ((isHumanRequest(text) || text === "I want to talk to a human") && f.phase !== "brief" && f.phase !== "done") {
       const next = { ...withContact, requestedDirectContact: true };
       setFlow(next);
       flowRef.current = next;
-      sayDelayed("Of course — I've marked \"Requested direct contact\" for the team. A Kesarin Tech team member will review your brief and reply within 1 to 2 business days.");
+      sayDelayed(c.humanAcknowledged);
       const t = window.setTimeout(() => goCapture(flowRef.current), 1200);
       timers.current.push(t);
       return;
@@ -471,15 +504,16 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
         const next = { ...withContact, goalProblem: text };
         setFlow(next);
         flowRef.current = next;
-        startDiscovery(next, offering);
+        startDiscovery(next, offering, f.replyLanguage);
       } else {
-        sayDelayed(`${PROBLEM_PROMPT} A rough sentence is enough.`);
+        sayDelayed(c.intentFallback);
+        setFlow(withContact);
       }
       return;
     }
 
     if (f.phase === "discovery") {
-      const qs = discoveryQuestions(f.offering);
+      const qs = discoveryQuestions(f.offering, f.replyLanguage);
       const q = qs[f.discoveryIndex];
       if (!q) return;
       const answers = { ...f.answers, [q.key]: text };
@@ -493,15 +527,18 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
     }
 
     if (f.phase === "recommendation") {
-      const declined = CONFIRM_NO.test(text);
-      const accepted = CONFIRM_YES.test(text) || /brief|prepare|proceed|continue/.test(lower);
-      if (accepted && !declined) {
+      const declined = looksLikeDecline(text);
+      const accepted = looksLikeConfirmation(text) || /brief|prepare|proceed|continue|taiyaar|तैयार|बनाइए|bana dijiye|bana do/.test(lower);
+      const moreDetail = /detail|more|aur detail|और detail|और बताइए|aur batao/.test(lower);
+      if (accepted && !declined && !moreDetail) {
         const next = { ...withContact, acceptedOffering: true };
         setFlow(next);
         flowRef.current = next;
         goCapture(next);
-      } else if (/detail|more/.test(lower) && f.offering) {
-        sayDelayed(`${recommendationText(f.offering)}\n\nWant me to turn that into a brief for the team?`);
+      } else if (moreDetail && f.offering) {
+        const follow = f.replyLanguage === "hinglish" ? "Kya main isko team ke liye brief mein convert kar doon?" : f.replyLanguage === "hindi" ? "क्या मैं इसे team के लिए brief में convert कर दूँ?" : "Want me to turn that into a brief for the team?";
+        sayDelayed(`${recommendationText(f.offering, f.replyLanguage)}\n\n${follow}`);
+        setFlow(withContact);
       } else {
         const offering = classifyOffering(text);
         if (offering && offering !== f.offering) {
@@ -510,7 +547,8 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
           flowRef.current = next;
           showRecommendation(next, offering);
         } else {
-          sayDelayed("No problem — tell me what to change, or describe the problem in one sentence and I will suggest the right fit.");
+          sayDelayed(c.recommendationChangePrompt);
+          setFlow(withContact);
         }
       }
       return;
@@ -523,7 +561,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
         sayDelayed(showBriefText(withContact));
         return;
       }
-      const decline = /\b(no|none|skip|not now|rather not)\b/.test(lower);
+      const decline = looksLikeDecline(text) && !extracted.phone && !extracted.email;
       const next: FlowState = { ...withContact };
       if (key === "phone") {
         if (extracted.phone) next.phone = extracted.phone;
@@ -533,17 +571,17 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
           next.contactDeclined = true;
         } else if (decline) {
           next.contactDeclined = true;
-          sayDelayed("No problem — email only is fine. I'll ask for an email so the team can reply.");
+          sayDelayed(c.emailDeclinedAck);
           setFlow(next);
           flowRef.current = next;
           const nk = nextCapture(next);
           if (nk) {
-            const t = window.setTimeout(() => sayDelayed(capturePrompt(nk)), 900);
+            const t = window.setTimeout(() => sayDelayed(capturePrompt(nk, f.replyLanguage)), 900);
             timers.current.push(t);
           }
           return;
         } else {
-          sayDelayed("That doesn't look like a complete number — include the country code (for example +91 …), or share an email instead. I won't ask again if you prefer email only.");
+          sayDelayed(c.phoneInvalidPrompt);
           setFlow(next);
           flowRef.current = next;
           return;
@@ -556,7 +594,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
           next.emailDeclined = true;
         } else if (decline) next.emailDeclined = true;
         else {
-          sayDelayed("I need a usable email for the reply (something like name@company.com), or a number instead.");
+          sayDelayed(c.emailInvalidPrompt);
           setFlow(next);
           flowRef.current = next;
           return;
@@ -573,8 +611,8 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
     }
 
     if (f.phase === "brief") {
-      const hasEditContent = /(budget|timeline|launch|company|business name|name is|whatsapp|best time)/i.test(text);
-      if (CONFIRM_YES.test(text) && !CONFIRM_NO.test(text) && !hasEditContent) {
+      const hasEditContent = /(budget|timeline|launch|company|business name|name is|whatsapp|best time|mera budget|budget hai|company ka naam|business ka naam|naam hai|समय|बजट|कंपनी)/i.test(text);
+      if ((looksLikeConfirmation(text) && !looksLikeDecline(text) && !hasEditContent) || text === "Yes, prepare the brief") {
         void submitBrief(withContact);
       } else {
         const offering = classifyOffering(text);
@@ -609,13 +647,16 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
           if (mm && /(contact|prefer|reach|message|call me|whatsapp|video|zoom|meet)/i.test(el) && !extracted.email) { next.preferredMethod = mm[1]; changed = true; }
           if (/\b(human|real person|direct contact)\b/.test(el)) { next.requestedDirectContact = true; changed = true; }
           if (changed) {
-            setFlow(next);
-            flowRef.current = next;
-            sayDelayed("Updated. Here's the revised brief:\n\n" + showBriefText(next));
-          } else if (CONFIRM_NO.test(text) || /edit|change/.test(lower)) {
-            sayDelayed("Of course — tell me what to change (for example: \"my budget is …\" or \"contact me on WhatsApp\"). I won't send anything until you confirm.");
+            const shown = { ...next, briefEnglishNoticeShown: true };
+            setFlow(shown);
+            flowRef.current = shown;
+            sayDelayed(`${c.briefUpdatedPrefix}\n\n` + showBriefText(shown));
+          } else if (looksLikeDecline(text) || /edit|change|बदल|edit kijiye|badal/.test(lower)) {
+            sayDelayed(c.briefEditHint);
+            setFlow(withContact);
           } else {
-            sayDelayed("The brief is kept on screen and nothing is sent until you confirm. Say \"yes\" to send it, or tell me what to edit.");
+            sayDelayed(c.briefHeldPrompt);
+            setFlow(withContact);
           }
         }
       }
@@ -623,11 +664,13 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
     }
 
     if (f.phase === "done") {
-      sayDelayed("Your brief is already with the team. If you need anything else, I can help you shape another project or share our contact details.");
+      sayDelayed(c.doneText);
+      setFlow(withContact);
       return;
     }
 
-    sayDelayed("I can help you choose the right service or prepare a brief. What would you like to build or improve?");
+    sayDelayed(c.fallbackPrompt);
+    setFlow(withContact);
   };
 
   const onSubmitChat = (e: React.FormEvent) => {
@@ -738,6 +781,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
                   />
                   <span>
                     {CONSENT_TEXT} <span className="text-accent">*</span>
+                    <span className="mt-1 block text-[11px] leading-relaxed text-muted/90">{CONSENT_HINDI_TEXT}</span>
                   </span>
                 </label>
                 {preError && (
@@ -786,14 +830,14 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
                         onClick={() => handleUserText("Yes, prepare the brief")}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-accent bg-accent px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#ea6a0c]"
                       >
-                        Yes, prepare the brief <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        {currentLanguage === "hinglish" ? "Haan, brief taiyaar kijiye" : currentLanguage === "hindi" ? "हाँ, brief तैयार कीजिए" : "Yes, prepare the brief"} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleUserText("Want more detail")}
                         className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-accent/50 hover:text-accent"
                       >
-                        Want more detail?
+                        {currentLanguage === "hinglish" ? "Aur detail chahiye?" : currentLanguage === "hindi" ? "और detail चाहिए?" : "Want more detail?"}
                       </button>
                     </div>
                   )}
@@ -822,7 +866,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
             )}
             {!typing && showStarters && (
               <div className="flex flex-wrap gap-2 pt-1" aria-label="Starting options">
-                {STARTER_OPTIONS.map((o) => (
+                {starterOptions.map((o) => (
                   <button
                     key={o.label}
                     type="button"
@@ -843,14 +887,14 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
                   className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#ea6a0c] disabled:opacity-60"
                 >
                   {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Send className="h-3.5 w-3.5" aria-hidden="true" />}
-                  {sending ? "Sending…" : "Yes, send my brief"}
+                  {sending ? "Sending…" : briefConfirmLabel}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleUserText("I want to edit something")}
                   className="rounded-full border border-line bg-canvas px-3 py-1.5 text-xs font-medium text-muted hover:border-accent/50 hover:text-accent"
                 >
-                  Edit first
+                  {briefEditLabel}
                 </button>
               </div>
             )}
@@ -888,7 +932,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
                 onClick={() => handleUserText("I want to talk to a human")}
                 className="inline-flex items-center gap-1 rounded-lg py-1 text-xs font-semibold text-muted transition-colors hover:text-accent"
               >
-                Talk to a human
+                {currentLanguage === "hinglish" ? "Insaan se baat karna hai" : currentLanguage === "hindi" ? "व्यक्ति से बात करनी है" : "Talk to a human"}
               </button>
               <button
                 type="button"
