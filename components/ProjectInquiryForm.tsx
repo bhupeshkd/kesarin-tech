@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Loader2, Mail, RotateCcw, Send } from "lucide-react";
 import { BUDGET_OPTIONS, SERVICE_OPTIONS } from "@/lib/site";
+import { PRESELECT_SERVICE_EVENT } from "@/lib/project-events";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
-/** Custom event a service CTA dispatches to preselect its service in every mounted form. */
-export const PRESELECT_SERVICE_EVENT = "kesarin:preselect-service";
+/** (Re-exported for existing imports; canonical home is lib/project-events.) */
+export { PRESELECT_SERVICE_EVENT } from "@/lib/project-events";
 
 type FormState = {
   name: string;
@@ -33,10 +34,11 @@ function validate(v: FormState): Errors {
   if (v.name.trim().length < 2) e.name = "Please enter your full name.";
   if (!v.email.trim()) e.email = "Email address is required.";
   else if (!EMAIL_RE.test(v.email.trim())) e.email = "Please enter a valid email address.";
-  if (!v.phone.trim()) e.phone = "Phone number is required.";
-  else if (!PHONE_RE.test(v.phone.trim()) || phoneDigits(v.phone).length < 7 || phoneDigits(v.phone).length > 15)
-    e.phone = "Please enter a valid phone number, e.g. +91 98765 43210.";
-  if (v.company.trim().length < 2) e.company = "Please enter your company or organisation name.";
+  // Phone is optional (email is the reply channel); validate only when provided.
+  if (v.phone.trim() && (!PHONE_RE.test(v.phone.trim()) || phoneDigits(v.phone).length < 7 || phoneDigits(v.phone).length > 15))
+    e.phone = "Please enter a valid phone number, e.g. +91 98765 43210 — or leave it blank.";
+  // Company is optional too.
+  if (v.company.trim() && v.company.trim().length < 2) e.company = "Please enter a company name, or leave it blank.";
   if (!v.service) e.service = "Please choose the service you need.";
   if (v.brief.trim().length < BRIEF_MIN) e.brief = "Please describe your project in a sentence or two.";
   else if (v.brief.length > BRIEF_MAX) e.brief = "Please keep the description under 2,000 characters.";
@@ -183,7 +185,7 @@ export function ProjectInquiryForm({ contactEmail, idPrefix = "field", onClose }
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#ea6a0c]"
+                className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink hover:bg-[#a8380a] dark:hover:bg-[#ea6a0c]"
               >
                 Close
               </button>
@@ -200,7 +202,7 @@ export function ProjectInquiryForm({ contactEmail, idPrefix = "field", onClose }
       ) : (
         <form noValidate onSubmit={onSubmit} aria-busy={submitting} className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
           <p className="-mb-1 text-xs text-muted sm:col-span-2">
-            Fields marked <span className="font-semibold text-accent">*</span> are required. Only the budget is optional.
+            Fields marked <span className="font-semibold text-accent">*</span> are required. Phone, company and budget are optional.
           </p>
           <Field id="name" prefix={idPrefix} label="Full Name" required error={touched.name ? errors.name : undefined}>
             <input id={fid("name")} name="name" autoComplete="name" required aria-required="true" placeholder="Your full name" value={values.name} disabled={submitting} onChange={update("name")} onBlur={blur("name")} className={fieldClass("name")} aria-invalid={!!(touched.name && errors.name)} aria-describedby={`${idPrefix}-err-name`} />
@@ -208,11 +210,11 @@ export function ProjectInquiryForm({ contactEmail, idPrefix = "field", onClose }
           <Field id="email" prefix={idPrefix} label="Email Address" required error={touched.email ? errors.email : undefined}>
             <input id={fid("email")} name="email" type="email" autoComplete="email" required aria-required="true" placeholder="you@company.com" value={values.email} disabled={submitting} onChange={update("email")} onBlur={blur("email")} className={fieldClass("email")} aria-invalid={!!(touched.email && errors.email)} aria-describedby={`${idPrefix}-err-email`} />
           </Field>
-          <Field id="phone" prefix={idPrefix} label="Phone Number" required error={touched.phone ? errors.phone : undefined}>
-            <input id={fid("phone")} name="phone" type="tel" autoComplete="tel" inputMode="tel" required aria-required="true" placeholder="+91 98765 43210" value={values.phone} disabled={submitting} onChange={update("phone")} onBlur={blur("phone")} className={fieldClass("phone")} aria-invalid={!!(touched.phone && errors.phone)} aria-describedby={`${idPrefix}-err-phone`} />
+          <Field id="phone" prefix={idPrefix} label="Phone Number (optional)" error={touched.phone ? errors.phone : undefined}>
+            <input id={fid("phone")} name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="+91 98765 43210" value={values.phone} disabled={submitting} onChange={update("phone")} onBlur={blur("phone")} className={fieldClass("phone")} aria-invalid={!!(touched.phone && errors.phone)} aria-describedby={`${idPrefix}-err-phone`} />
           </Field>
-          <Field id="company" prefix={idPrefix} label="Company Name" required className="sm:col-span-2" error={touched.company ? errors.company : undefined}>
-            <input id={fid("company")} name="company" autoComplete="organization" required aria-required="true" placeholder="Your company or organisation" value={values.company} disabled={submitting} onChange={update("company")} onBlur={blur("company")} className={fieldClass("company")} aria-invalid={!!(touched.company && errors.company)} aria-describedby={`${idPrefix}-err-company`} />
+          <Field id="company" prefix={idPrefix} label="Company Name (optional)" className="sm:col-span-2" error={touched.company ? errors.company : undefined}>
+            <input id={fid("company")} name="company" autoComplete="organization" placeholder="Your company or organisation" value={values.company} disabled={submitting} onChange={update("company")} onBlur={blur("company")} className={fieldClass("company")} aria-invalid={!!(touched.company && errors.company)} aria-describedby={`${idPrefix}-err-company`} />
           </Field>
           <Field id="service" prefix={idPrefix} label="Service Required" required error={touched.service ? errors.service : undefined}>
             <select id={fid("service")} name="service" required aria-required="true" value={values.service} disabled={submitting} onChange={update("service")} onBlur={blur("service")} aria-invalid={!!(touched.service && errors.service)} aria-describedby={`${idPrefix}-err-service`} className={`${fieldClass("service")} select-chevron`}>
@@ -257,7 +259,7 @@ export function ProjectInquiryForm({ contactEmail, idPrefix = "field", onClose }
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-4 text-[15px] font-semibold text-white shadow-[0_10px_30px_-12px_rgba(249,115,22,0.8)] transition-all hover:-translate-y-0.5 hover:bg-[#ea6a0c] disabled:translate-y-0 disabled:opacity-70"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-4 text-[15px] font-semibold text-accent-ink shadow-[0_10px_30px_-12px_rgba(249,115,22,0.8)] transition-all hover:-translate-y-0.5 hover:bg-[#a8380a] disabled:translate-y-0 disabled:opacity-70 dark:hover:bg-[#ea6a0c]"
             >
               {submitting ? (
                 <>

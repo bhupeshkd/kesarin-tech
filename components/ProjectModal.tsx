@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { PRESELECT_SERVICE_EVENT, ProjectInquiryForm } from "@/components/ProjectInquiryForm";
+import { OPEN_PROJECT_EVENT, PRESELECT_SERVICE_EVENT } from "@/lib/project-events";
+import { ProjectInquiryForm } from "@/components/ProjectInquiryForm";
 
-const OPEN_EVENT = "kesarin:open-project";
+const OPEN_EVENT = OPEN_PROJECT_EVENT;
 
 /** Dispatch the preselected service to every mounted inquiry form (modal + section). */
 export function preselectService(service: string | null | undefined) {
@@ -13,10 +14,8 @@ export function preselectService(service: string | null | undefined) {
   window.dispatchEvent(new CustomEvent(PRESELECT_SERVICE_EVENT, { detail: value }));
 }
 
-/** Open the project inquiry popup from any client component. */
-export function openProjectModal() {
-  window.dispatchEvent(new Event(OPEN_EVENT));
-}
+/** (Re-exported for existing imports; canonical home is lib/project-events.) */
+export { OPEN_PROJECT_EVENT } from "@/lib/project-events";
 
 /**
  * Popup version of the project inquiry form. Mount it once per page. Any link or button

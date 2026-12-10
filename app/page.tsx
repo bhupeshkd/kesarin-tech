@@ -9,8 +9,8 @@ import { Expectations } from "@/components/sections/Expectations";
 import { FAQ } from "@/components/sections/FAQ";
 import { Contact } from "@/components/sections/Contact";
 import { Footer } from "@/components/sections/Footer";
-import AssistantWidget from "@/components/sections/AssistantWidget";
-import { ProjectModal } from "@/components/ProjectModal";
+import AssistantEntry from "@/components/sections/AssistantEntry";
+import ProjectModalEntry from "@/components/ProjectModalEntry";
 import { SITE_URL } from "@/lib/seo";
 import { toJsonLd } from "@/lib/json-ld";
 import {
@@ -42,17 +42,45 @@ export default async function Home() {
     getTechStack(),
   ]);
 
+  // Structured data: organisation + website + the five real services as one
+  // @graph, so search engines can resolve the site, its publisher and its
+  // offerings without guessing. Service nodes are built from the same
+  // `services` data the page renders (verified copy, no invented claims).
   const orgJsonLd = {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    name: "Kesarin Tech",
-    url: SITE_URL,
-    logo: `${SITE_URL}/brand/kesarin-logo-512.png`,
-    email: settings.contactEmail,
-    description: settings.subheadline,
-    areaServed: "Worldwide",
-    address: { "@type": "PostalAddress", addressCountry: "IN" },
-    knowsAbout: ["Business website development", "Admin panel development", "E-commerce development", "Internal dashboards & business systems", "Business automation & AI solutions", "Next.js", "Python", "PostgreSQL", "Supabase"],
+    "@graph": [
+      {
+        "@type": "ProfessionalService",
+        "@id": `${SITE_URL}/#organization`,
+        name: "Kesarin Tech",
+        url: SITE_URL,
+        logo: `${SITE_URL}/brand/kesarin-logo-512.png`,
+        email: settings.contactEmail,
+        description: settings.subheadline,
+        areaServed: "Worldwide",
+        address: { "@type": "PostalAddress", addressCountry: "IN" },
+        knowsAbout: ["Business website development", "Admin panel development", "E-commerce development", "Internal dashboards & business systems", "Business automation & AI solutions", "Next.js", "Python", "PostgreSQL", "Supabase"],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: "Kesarin Tech",
+        description: settings.subheadline,
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        inLanguage: "en",
+      },
+      ...services.map((s) => ({
+        "@type": "Service",
+        "@id": `${SITE_URL}/#service-${s.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+        name: s.title,
+        description: s.description,
+        url: `${SITE_URL}/#services`,
+        provider: { "@id": `${SITE_URL}/#organization` },
+        areaServed: "Worldwide",
+        serviceType: s.title,
+      })),
+    ],
   };
 
   return (
@@ -74,8 +102,8 @@ export default async function Home() {
         <Contact settings={settings} />
       </main>
       <Footer settings={settings} />
-      <AssistantWidget contactEmail={settings.contactEmail} whatsappNumber={settings.whatsappNumber} />
-      <ProjectModal contactEmail={settings.contactEmail} />
+      <AssistantEntry contactEmail={settings.contactEmail} whatsappNumber={settings.whatsappNumber} />
+      <ProjectModalEntry contactEmail={settings.contactEmail} />
     </>
   );
 }

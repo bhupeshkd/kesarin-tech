@@ -538,7 +538,7 @@ export default function HeroNeuralCore({ theme, active = true, autoRotateSpeed =
 
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[1, 1.75]} // cap device-pixel-ratio: 2x is indistinguishable here but costs GPU/fill
       frameloop={active ? "always" : "never"}
       camera={{ position: [0, 0.3, 8.3], fov: 42, near: 0.1, far: 50 }}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}

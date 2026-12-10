@@ -105,7 +105,7 @@ export function Navbar() {
           <a
             href="#contact"
             data-open-project
-            className="inline-flex items-center gap-2 rounded-xl bg-navy px-4.5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-px hover:bg-[#143757] dark:bg-accent dark:hover:bg-[#ea6a0c]"
+            className="inline-flex items-center gap-2 rounded-xl bg-navy px-4.5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-px hover:bg-[#143757] dark:bg-accent dark:text-accent-ink dark:hover:bg-[#ea6a0c]"
           >
             Let&apos;s Build Something <ArrowRight className="h-4 w-4" />
           </a>
@@ -138,6 +138,9 @@ export function Navbar() {
       <div
         className={`fixed inset-0 z-[70] lg:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`}
         aria-hidden={!open}
+        // inert (React 19 boolean-attr support): a closed drawer must not be
+        // keyboard-focusable or AT-visible. Cast needed on older @types/react.
+        {...({ inert: !open } as Record<string, unknown>)}
       >
         <div
           onClick={closeMenu}

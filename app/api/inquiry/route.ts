@@ -34,14 +34,17 @@ export async function POST(req: Request) {
   const company = (data.company ?? "").trim();
   const service = (data.service ?? "").trim();
   const brief = (data.brief ?? "").trim();
-  // Same rules as the form: everything except the budget is required
+  // Same rules as the form: name, a valid email, a service and a brief are
+  // required; phone, company and budget are optional (phone validated only
+  // when provided).
+  const phoneInvalid =
+    phone.length > 0 &&
+    (!PHONE_RE.test(phone) || phoneDigits(phone).length < 7 || phoneDigits(phone).length > 15);
   if (
     name.length < 2 ||
-    !PHONE_RE.test(phone) ||
-    phoneDigits(phone).length < 7 ||
-    phoneDigits(phone).length > 15 ||
+    phoneInvalid ||
     !EMAIL_RE.test(email) ||
-    company.length < 2 ||
+    (company.length > 0 && company.length < 2) ||
     !service ||
     brief.length < 20 ||
     brief.length > 2000

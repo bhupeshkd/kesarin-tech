@@ -21,7 +21,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Loader2, Mail, MessageCircle, Minimize2, RotateCcw, Send, X } from "lucide-react";
 import { LogoMark } from "@/components/ui/Logo";
-import { openProjectModal } from "@/components/ProjectModal";
+import { OPEN_ASSISTANT_EVENT, openProjectModal } from "@/lib/project-events";
 import {
   CONSENT_TEXT,
   CONSENT_HINDI_TEXT,
@@ -130,10 +130,10 @@ const SYNTHETIC_TEXTS = new Set(["I want to talk to a human", "Yes, prepare the 
 
 let dbReadyFlag = false;
 
-type Props = { contactEmail: string; whatsappNumber?: string };
+type Props = { contactEmail: string; whatsappNumber?: string; initialOpen?: boolean };
 
-export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: Props) {
-  const [open, setOpen] = useState(false);
+export default function AssistantWidget({ contactEmail, whatsappNumber = "", initialOpen = false }: Props) {
+  const [open, setOpen] = useState(initialOpen);
   const [messages, setMessages] = useState<Message[]>([]);
   const [flow, setFlow] = useState<FlowState>(INITIAL_STATE);
   const [restored, setRestored] = useState(false);
@@ -184,7 +184,9 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, typing, open, sending]);
 
-  // Any element marked data-open-assistant (e.g. the assistant project card) opens the chat
+  // Any element marked data-open-assistant (e.g. the assistant project card) opens the chat.
+  // The lazy entry component normally handles this before the widget mounts;
+  // keeping the listener here covers the already-mounted case too.
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if ((e.target as Element | null)?.closest?.("[data-open-assistant]")) {
@@ -192,8 +194,13 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
         setOpen(true);
       }
     };
+    const onOpenEvent = () => setOpen(true);
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    window.addEventListener(OPEN_ASSISTANT_EVENT, onOpenEvent);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener(OPEN_ASSISTANT_EVENT, onOpenEvent);
+    };
   }, []);
 
   useEffect(() => {
@@ -1015,7 +1022,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
                 )}
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#ea6a0c]"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink transition-colors hover:bg-[#a8380a] dark:hover:bg-[#ea6a0c]"
                 >
                   Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -1041,7 +1048,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
                   <p
                     className={`max-w-[88%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                       message.role === "user"
-                        ? "rounded-br-md bg-accent text-white"
+                        ? "rounded-br-md bg-accent text-accent-ink"
                         : "rounded-bl-md border border-line bg-canvas text-ink"
                     }`}
                   >
@@ -1052,7 +1059,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
                       <button
                         type="button"
                         onClick={() => handleUserText("Yes, prepare the brief")}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-accent bg-accent px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#ea6a0c]"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-accent bg-accent px-2.5 py-1.5 text-xs font-semibold text-accent-ink hover:bg-[#a8380a] dark:hover:bg-[#ea6a0c]"
                       >
                         {currentLanguage === "hinglish" ? "Haan, brief taiyaar kijiye" : currentLanguage === "hindi" ? "हाँ, brief तैयार कीजिए" : "Yes, prepare the brief"} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -1108,7 +1115,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
                   type="button"
                   disabled={sending}
                   onClick={() => void submitBrief(flowRef.current)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#ea6a0c] disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-semibold text-accent-ink hover:bg-[#a8380a] disabled:opacity-60 dark:hover:bg-[#ea6a0c]"
                 >
                   {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Send className="h-3.5 w-3.5" aria-hidden="true" />}
                   {sending ? "Sending…" : briefConfirmLabel}
@@ -1144,7 +1151,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
                   type="submit"
                   disabled={typing || sending || !input.trim()}
                   aria-label="Send"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-white transition-colors hover:bg-[#ea6a0c] disabled:opacity-40"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-ink transition-colors hover:bg-[#a8380a] disabled:opacity-40 dark:hover:bg-[#ea6a0c]"
                 >
                   {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
                 </button>
@@ -1203,7 +1210,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? "Close Kesarin Tech Assistant" : "Open Kesarin Tech Assistant"}
-        className="group inline-flex items-center gap-2.5 rounded-full bg-navy py-3 pl-4 pr-5 text-sm font-semibold text-white shadow-card transition-all hover:-translate-y-0.5 hover:bg-[#143757] dark:bg-accent dark:hover:bg-[#ea6a0c]"
+        className="group inline-flex items-center gap-2.5 rounded-full bg-navy py-3 pl-4 pr-5 text-sm font-semibold text-white shadow-card transition-all hover:-translate-y-0.5 hover:bg-[#143757] dark:bg-accent dark:text-accent-ink dark:hover:bg-[#ea6a0c]"
       >
         {open ? (
           <X className="h-5 w-5" aria-hidden="true" />

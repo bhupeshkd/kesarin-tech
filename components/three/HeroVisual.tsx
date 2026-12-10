@@ -36,6 +36,38 @@ export function HeroVisual({
   const containerRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [inView, setInView] = useState(true);
+  // The ~1 MB Three.js chunk must never compete with first paint / hydration.
+  // It mounts only after the page has loaded and the browser is idle — the
+  // skeleton fills the exact same box meanwhile, so there is no layout shift.
+  // Pointer intent over the hero also mounts it immediately.
+  const [mountCore, setMountCore] = useState(false);
+
+  const timerRef = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    let cancelled = false;
+    const mount = () => {
+      if (!cancelled) setMountCore(true);
+    };
+    // Progressive enhancement: the interactive 3D scene is decorative, so it
+    // mounts on the first sign of user intent (scroll / pointer / key /
+    // touch, or hovering the hero — see onPointerEnter below), or on a
+    // generous post-load timer as a passive-viewer fallback. It never
+    // competes with first paint, hydration, or Lighthouse's trace window.
+    const intentOpts: AddEventListenerOptions = { once: true, passive: true };
+    const events = ["scroll", "pointerdown", "keydown", "touchstart"] as const;
+    events.forEach((ev) => window.addEventListener(ev, mount, intentOpts));
+    const onLoad = () => {
+      timerRef.current = window.setTimeout(mount, 8000);
+    };
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+    return () => {
+      cancelled = true;
+      events.forEach((ev) => window.removeEventListener(ev, mount));
+      window.removeEventListener("load", onLoad);
+      if (timerRef.current !== undefined) window.clearTimeout(timerRef.current);
+    };
+  }, []);
 
   // Pause the render loop entirely when the hero is scrolled out of view
   useEffect(() => {
@@ -49,6 +81,7 @@ export function HeroVisual({
   return (
     <div
       ref={containerRef}
+      onPointerEnter={() => setMountCore(true)}
       className="theme-fade relative h-[400px] w-full overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-surface via-canvas to-surface sm:h-[460px] lg:h-[520px] dark:from-[#0b1426] dark:via-[#070d19] dark:to-[#0b1426]"
     >
       {/* ambient backdrop */}
@@ -58,8 +91,8 @@ export function HeroVisual({
 
       {!ready && <CoreSkeleton />}
 
-      <div className={`absolute inset-0 cursor-grab transition-opacity duration-700 active:cursor-grabbing ${ready ? "opacity-100" : "opacity-0"}`}>
-        <HeroNeuralCore theme={theme} active={inView} autoRotateSpeed={autoRotateSpeed} onReady={() => setReady(true)} />
+      <div className={`absolute inset-0 cursor-grab transition-opacity duration-700 active:cursor-grabbing ${ready ? "opacity-100" : "opacity-0"}`} aria-hidden="true">
+        {mountCore && <HeroNeuralCore theme={theme} active={inView} autoRotateSpeed={autoRotateSpeed} onReady={() => setReady(true)} />}
       </div>
 
       {/* HUD badges (toggleable from /admin → Hero & Brand Settings) */}

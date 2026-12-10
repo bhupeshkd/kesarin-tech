@@ -117,7 +117,7 @@ export function Hero({
               href={primaryHref}
               // A primary CTA pointing at the inquiry form opens it as a popup instead
               data-open-project={primaryHref === "#contact" ? "" : undefined}
-              className="group inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_30px_-10px_rgba(249,115,22,0.7)] transition-all hover:-translate-y-0.5 hover:bg-[#ea6a0c]"
+              className="group inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-[15px] font-semibold text-accent-ink shadow-[0_10px_30px_-10px_rgba(249,115,22,0.7)] transition-all hover:-translate-y-0.5 hover:bg-[#a8380a] dark:hover:bg-[#ea6a0c]"
             >
               {settings.primaryCtaLabel}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -126,7 +126,7 @@ export function Hero({
               href={secondaryHref}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-canvas px-6 py-3.5 text-[15px] font-semibold text-ink transition-all hover:-translate-y-0.5 hover:border-brand/50"
             >
-              <Compass className="h-4 w-4 text-brand" />
+              <Compass className="h-4 w-4 text-brand" aria-hidden="true" />
               {settings.secondaryCtaLabel}
             </a>
           </div>

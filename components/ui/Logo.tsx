@@ -9,13 +9,14 @@ type LogoMarkProps = { className?: string };
 /**
  * The lion-K emblem from the official logo artwork. Both theme variants are rendered and
  * CSS shows the one matching the active theme (`.dark` on <html>), so there is no flash
- * on toggle. Lazy loading means a hidden variant is never fetched.
+ * on toggle. `sizes` caps the downloaded variant to what the mark actually displays
+ * (~48px tall) instead of the full-resolution source.
  */
 export function LogoMark({ className = "h-10 w-auto" }: LogoMarkProps) {
   return (
     <>
-      <Image src={markLight} alt="" aria-hidden="true" className={`${className} dark:hidden`} />
-      <Image src={markDark} alt="" aria-hidden="true" className={`${className} hidden dark:block`} />
+      <Image src={markLight} alt="" aria-hidden="true" sizes="64px" className={`${className} dark:hidden`} />
+      <Image src={markDark} alt="" aria-hidden="true" sizes="64px" className={`${className} hidden dark:block`} />
     </>
   );
 }
@@ -24,8 +25,8 @@ export function LogoMark({ className = "h-10 w-auto" }: LogoMarkProps) {
 export function LogoFull({ className = "h-32 w-auto" }: LogoMarkProps) {
   return (
     <>
-      <Image src={logoLight} alt="Kesarin Tech" className={`${className} dark:hidden`} />
-      <Image src={logoDark} alt="Kesarin Tech" className={`${className} hidden dark:block`} />
+      <Image src={logoLight} alt="Kesarin Tech" sizes="160px" className={`${className} dark:hidden`} />
+      <Image src={logoDark} alt="Kesarin Tech" sizes="160px" className={`${className} hidden dark:block`} />
     </>
   );
 }
@@ -45,15 +46,19 @@ export function Logo({ variant = "lockup", href = "#top" }: LogoProps) {
     );
   }
   return (
-    <a href={href} className="group flex items-center gap-2" aria-label="Kesarin Tech — home">
+    <a href={href} className="group flex items-center gap-2">
       <span className="logo-fade">
         <LogoMark className="h-12 w-auto transition-transform duration-300 group-hover:scale-105" />
       </span>
-      <span className="flex flex-col items-center font-wordmark leading-none" aria-hidden="true">
+      {/* Visible wordmark — it IS the link's accessible name (label-in-name
+          holds trivially), and the sr-only suffix adds the "home" context
+          sighted users infer from a logo link. */}
+      <span className="flex flex-col items-center font-wordmark leading-none">
         <span className="text-[0.55rem] font-bold tracking-[0.2em] text-[#0c1b33] dark:text-white">THE</span>
         <span className="mt-0.5 text-[1.3rem] font-extrabold tracking-tight text-[#0c1b33] dark:text-white">KESARIN</span>
         <span className="mt-0.5 text-[0.68rem] font-bold tracking-[0.42em] pl-[0.42em] text-[#f46b18]">TECH</span>
       </span>
+      <span className="sr-only">Kesarin Tech home</span>
     </a>
   );
 }
