@@ -127,6 +127,51 @@ create table if not exists public.leads (
 alter table public.leads add column if not exists phone text;
 
 -- ----------------------------------------------------------------------------
+-- 6b. assistant_conversations + assistant_messages — saved assistant chats.
+--     Created in the browser as soon as the pre-chat form is submitted, every
+--     message is appended, and a `leads` row (linked via lead_id) is created
+--     as soon as a phone/email is known. See add-assistant-conversations.sql
+--     for the migration version of this block.
+-- ----------------------------------------------------------------------------
+create table if not exists public.assistant_conversations (
+  id                       uuid primary key default gen_random_uuid(),
+  session_id               text not null unique,
+  lead_id                  uuid references public.leads (id) on delete cascade,
+  visitor_name             text,
+  visitor_phone            text,
+  visitor_email            text,
+  company                  text,
+  service_needed           text,
+  estimated_budget         text,
+  timeline                 text,
+  preferred_method         text,
+  best_time                text,
+  goal_problem             text,
+  language_mode            text,
+  language_label           text,
+  phase                    text,
+  status                   text not null default 'open'
+                             check (status in ('open', 'brief_ready', 'submitted', 'abandoned')),
+  lead_score               text check (lead_score is null or lead_score in ('Hot', 'Warm', 'Cold')),
+  answers                  jsonb not null default '{}'::jsonb,
+  brief_text               text,
+  requested_direct_contact boolean not null default false,
+  started_at               timestamptz not null default now(),
+  last_message_at          timestamptz not null default now(),
+  updated_at               timestamptz not null default now()
+);
+
+create table if not exists public.assistant_messages (
+  id              uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.assistant_conversations (id) on delete cascade,
+  lead_id         uuid references public.leads (id) on delete set null,
+  role            text not null check (role in ('user', 'assistant')),
+  text            text not null,
+  phase           text,
+  created_at      timestamptz not null default now()
+);
+
+-- ----------------------------------------------------------------------------
 -- Row Level Security — enabled on every table
 -- ----------------------------------------------------------------------------
 alter table public.site_settings  enable row level security;
@@ -135,6 +180,8 @@ alter table public.process_steps  enable row level security;
 alter table public.case_studies   enable row level security;
 alter table public.tech_stack     enable row level security;
 alter table public.leads          enable row level security;
+alter table public.assistant_conversations enable row level security;
+alter table public.assistant_messages      enable row level security;
 
 -- Drop policies first so this script is safe to re-run.
 drop policy if exists "Public can read site settings"         on public.site_settings;
@@ -151,6 +198,14 @@ drop policy if exists "Public can submit leads"               on public.leads;
 drop policy if exists "Admins can read leads"                 on public.leads;
 drop policy if exists "Admins can update leads"               on public.leads;
 drop policy if exists "Admins can delete leads"               on public.leads;
+drop policy if exists "Public can update new leads"           on public.leads;
+drop policy if exists "Public can start assistant conversations"            on public.assistant_conversations;
+drop policy if exists "Public can update assistant conversation progress" on public.assistant_conversations;
+drop policy if exists "Admins can read assistant conversations"             on public.assistant_conversations;
+drop policy if exists "Admins can manage assistant conversations"         on public.assistant_conversations;
+drop policy if exists "Public can add assistant messages"                   on public.assistant_messages;
+drop policy if exists "Admins can read assistant messages"                on public.assistant_messages;
+drop policy if exists "Admins can delete assistant messages"              on public.assistant_messages;
 
 -- site_settings: world-readable, admin-writable.
 create policy "Public can read site settings"
@@ -196,6 +251,35 @@ create policy "Admins can update leads"
   on public.leads for update to authenticated using (true) with check (true);
 create policy "Admins can delete leads"
   on public.leads for delete to authenticated using (true);
+-- The assistant creates its lead row as soon as a phone/email is known, then
+-- keeps it updated while it is still 'new' (unguessable UUID, visitor's own
+-- session only). Once an admin moves a lead along, the public role can no
+-- longer touch it. See add-assistant-conversations.sql.
+create policy "Public can update new leads"
+  on public.leads for update to anon, authenticated
+  using (status = 'new') with check (status = 'new');
+
+-- assistant_conversations: public may start a chat and update its progress
+-- fields (unguessable UUID, own browser session only) but never read it back;
+-- signed-in admins manage everything.
+create policy "Public can start assistant conversations"
+  on public.assistant_conversations for insert to anon, authenticated with check (true);
+create policy "Public can update assistant conversation progress"
+  on public.assistant_conversations for update to anon, authenticated
+  using (true) with check (true);
+create policy "Admins can read assistant conversations"
+  on public.assistant_conversations for select to authenticated using (true);
+create policy "Admins can manage assistant conversations"
+  on public.assistant_conversations for update, delete to authenticated
+  using (true) with check (true);
+
+-- assistant_messages: public may append; only signed-in admins may read.
+create policy "Public can add assistant messages"
+  on public.assistant_messages for insert to anon, authenticated with check (true);
+create policy "Admins can read assistant messages"
+  on public.assistant_messages for select to authenticated using (true);
+create policy "Admins can delete assistant messages"
+  on public.assistant_messages for delete to authenticated using (true);
 
 -- Handy indexes for the admin inbox + ordered public queries.
 create index if not exists leads_created_at_idx      on public.leads (created_at desc);
@@ -204,6 +288,9 @@ create index if not exists services_sort_idx         on public.services (sort_or
 create index if not exists process_sort_idx          on public.process_steps (sort_order);
 create index if not exists case_studies_sort_idx     on public.case_studies (sort_order);
 create index if not exists tech_stack_sort_idx       on public.tech_stack (sort_order);
+create index if not exists assistant_conversations_lead_idx     on public.assistant_conversations (lead_id);
+create index if not exists assistant_conversations_updated_idx  on public.assistant_conversations (updated_at desc);
+create index if not exists assistant_messages_conversation_idx  on public.assistant_messages (conversation_id, created_at);
 
 -- ----------------------------------------------------------------------------
 -- Seed data — mirrors the current hard-coded public content so running this

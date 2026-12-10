@@ -1,8 +1,9 @@
 import { Search } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { deleteLead, updateLeadStatus } from "@/lib/admin/actions";
-import type { LeadRow, LeadStatus } from "@/lib/supabase/types";
+import type { AssistantConversationRow, AssistantMessageRow, LeadRow, LeadStatus } from "@/lib/supabase/types";
 import { LeadRowCard } from "./LeadRowCard";
+import { TranscriptList } from "./TranscriptList";
 import { SectionTitle, adminInputClasses } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +44,46 @@ export default async function LeadsPage({
 
   const { data } = await leadsQuery;
   const leads = (data ?? []) as LeadRow[];
+
+  // Assistant chats linked to the visible leads (+ chats whose visitors never
+  // shared a phone/email, shown in their own section below). All reads are
+  // admin-gated by RLS; if the migration has not run yet these simply return
+  // empty and the inbox behaves exactly as before.
+  const leadIds = leads.map((l) => l.id);
+  const [{ data: convData }, { data: orphanData }] = await Promise.all([
+    leadIds.length > 0
+      ? supabase.from("assistant_conversations").select("*").in("lead_id", leadIds)
+      : Promise.resolve({ data: [] as AssistantConversationRow[] }),
+    supabase
+      .from("assistant_conversations")
+      .select("*")
+      .is("lead_id", null)
+      .order("updated_at", { ascending: false })
+      .limit(25),
+  ]);
+  const conversations = (convData ?? []) as AssistantConversationRow[];
+  const orphanConversations = (orphanData ?? []) as AssistantConversationRow[];
+  const conversationByLeadId = new Map<string, AssistantConversationRow>();
+  for (const c of conversations) {
+    if (c.lead_id && !conversationByLeadId.has(c.lead_id)) conversationByLeadId.set(c.lead_id, c);
+  }
+  const allConversationIds = [
+    ...conversations.map((c) => c.id),
+    ...orphanConversations.map((c) => c.id),
+  ];
+  const { data: msgData } = allConversationIds.length > 0
+    ? await supabase
+        .from("assistant_messages")
+        .select("*")
+        .in("conversation_id", allConversationIds)
+        .order("created_at", { ascending: true })
+    : { data: [] as AssistantMessageRow[] };
+  const messagesByConversationId = new Map<string, AssistantMessageRow[]>();
+  for (const m of (msgData ?? []) as AssistantMessageRow[]) {
+    const list = messagesByConversationId.get(m.conversation_id) ?? [];
+    list.push(m);
+    messagesByConversationId.set(m.conversation_id, list);
+  }
 
   return (
     <div className="space-y-8">
@@ -101,14 +142,19 @@ export default async function LeadsPage({
       </p>
 
       <div className="space-y-4">
-        {leads.map((lead) => (
-          <LeadRowCard
-            key={lead.id}
-            lead={lead}
-            updateStatusAction={updateLeadStatus}
-            deleteAction={deleteLead}
-          />
-        ))}
+        {leads.map((lead) => {
+          const conversation = conversationByLeadId.get(lead.id) ?? null;
+          return (
+            <LeadRowCard
+              key={lead.id}
+              lead={lead}
+              conversation={conversation}
+              messages={conversation ? messagesByConversationId.get(conversation.id) ?? [] : []}
+              updateStatusAction={updateLeadStatus}
+              deleteAction={deleteLead}
+            />
+          );
+        })}
         {leads.length === 0 && (
           <p className="rounded-2xl border border-dashed border-line bg-surface px-6 py-12 text-center text-sm text-muted">
             No inquiries match these filters. Try clearing the search or choosing
@@ -116,6 +162,46 @@ export default async function LeadsPage({
           </p>
         )}
       </div>
+
+      {orphanConversations.length > 0 && (
+        <section aria-label="Assistant chats without contact details" className="space-y-4">
+          <div>
+            <h2 className="font-display text-lg font-bold tracking-tight text-ink">
+              Assistant chats without contact details
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Visitors who chatted but never shared a phone number or email, so no
+              lead was created for them. The newest {orphanConversations.length}{" "}
+              {orphanConversations.length === 1 ? "chat is" : "chats are"} shown.
+            </p>
+          </div>
+          {orphanConversations.map((c) => (
+            <article key={c.id} className="rounded-2xl border border-dashed border-line bg-surface p-6 shadow-card">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h3 className="font-display text-base font-bold tracking-tight text-ink">
+                  {c.visitor_name || "Anonymous visitor"}
+                </h3>
+                <span className="inline-flex rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold capitalize text-muted">
+                  {c.status}
+                </span>
+                {c.language_label && (
+                  <span className="inline-flex rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-muted">
+                    {c.language_label}
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-xs text-muted">
+                Started {new Date(c.started_at).toLocaleString()} · last activity{" "}
+                {new Date(c.last_message_at).toLocaleString()}
+                {c.service_needed ? ` · interested in ${c.service_needed}` : ""}
+              </p>
+              <div className="mt-3">
+                <TranscriptList messages={messagesByConversationId.get(c.id) ?? []} />
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
     </div>
   );
 }

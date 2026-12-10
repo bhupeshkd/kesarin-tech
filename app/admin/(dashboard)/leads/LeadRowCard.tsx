@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Mail, Phone, Trash2 } from "lucide-react";
-import type { LeadRow, LeadStatus } from "@/lib/supabase/types";
+import { Check, ChevronDown, ChevronUp, Copy, Mail, MessageSquare, Phone, Trash2 } from "lucide-react";
+import type { AssistantConversationRow, AssistantMessageRow, LeadRow, LeadStatus } from "@/lib/supabase/types";
+import { TranscriptList, transcriptPlainText } from "./TranscriptList";
 import { adminInputClasses } from "@/components/admin/ui";
 
 const STATUSES: { value: LeadStatus; label: string }[] = [
@@ -32,36 +33,84 @@ function formatDate(iso: string): string {
       });
 }
 
-function leadPlainText(lead: LeadRow): string {
+const SCORE_STYLES: Record<string, string> = {
+  Hot: "border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400",
+  Warm: "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+  Cold: "border-sky/40 bg-sky/10 text-sky",
+};
+
+const ANSWER_LABELS: Record<string, string> = {
+  businessType: "Business type",
+  needs: "Needs",
+  selfUpdate: "Self-update content",
+  readiness: "Branding/content ready",
+  launch: "Launch timeline",
+  budget: "Budget",
+  tools: "Current tools",
+  manualTask: "Most manual task",
+  teamSize: "Who handles it / how often",
+};
+
+function effectiveLead(lead: LeadRow, conversation?: AssistantConversationRow | null) {
+  const c = conversation ?? undefined;
+  return {
+    name: c?.visitor_name || lead.full_name,
+    email: c?.visitor_email || lead.work_email,
+    phone: c?.visitor_phone || lead.phone,
+    company: c?.company || lead.company,
+    service: c?.service_needed || lead.service_needed,
+    budget: c?.estimated_budget || lead.estimated_budget,
+    brief: lead.project_brief || c?.brief_text || null,
+  };
+}
+
+function leadPlainText(
+  lead: LeadRow,
+  conversation?: AssistantConversationRow | null,
+  messages: AssistantMessageRow[] = [],
+): string {
+  const e = effectiveLead(lead, conversation);
   const lines = [
-    `Name: ${lead.full_name}`,
-    `Email: ${lead.work_email}`,
-    lead.phone ? `Phone: ${lead.phone}` : null,
-    lead.company ? `Company: ${lead.company}` : null,
-    lead.service_needed ? `Service: ${lead.service_needed}` : null,
-    lead.estimated_budget ? `Budget: ${lead.estimated_budget}` : null,
-    lead.project_brief ? `Brief: ${lead.project_brief}` : null,
+    `Name: ${e.name}`,
+    `Email: ${e.email}`,
+    e.phone ? `Phone: ${e.phone}` : null,
+    e.company ? `Company: ${e.company}` : null,
+    e.service ? `Service: ${e.service}` : null,
+    e.budget ? `Budget: ${e.budget}` : null,
+    conversation?.timeline ? `Timeline: ${conversation.timeline}` : null,
+    conversation?.language_label ? `Conversation language: ${conversation.language_label}` : null,
+    conversation?.lead_score ? `Lead score: ${conversation.lead_score}` : null,
+    e.brief ? `Brief: ${e.brief}` : null,
     `Status: ${lead.status}`,
     `Received: ${formatDate(lead.created_at)}`,
+    messages.length > 0 ? `\n--- Chat transcript ---\n${transcriptPlainText(messages)}` : null,
   ].filter((l): l is string => Boolean(l));
   return lines.join("\n");
 }
 
 export function LeadRowCard({
   lead,
+  conversation,
+  messages = [],
   updateStatusAction,
   deleteAction,
 }: {
   lead: LeadRow;
+  conversation?: AssistantConversationRow | null;
+  messages?: AssistantMessageRow[];
   updateStatusAction: (formData: FormData) => Promise<void>;
   deleteAction: (formData: FormData) => Promise<void>;
 }) {
   const [copied, setCopied] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showChat, setShowChat] = useState(false);
+  const e = effectiveLead(lead, conversation);
+  const answers = conversation?.answers ?? {};
+  const answerEntries = Object.entries(answers).filter(([, v]) => v && String(v).trim());
 
   async function copyDetails() {
     try {
-      await navigator.clipboard.writeText(leadPlainText(lead));
+      await navigator.clipboard.writeText(leadPlainText(lead, conversation, messages));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -75,28 +124,45 @@ export function LeadRowCard({
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="font-display text-lg font-bold tracking-tight text-ink">
-              {lead.full_name}
+              {e.name}
             </h2>
             <span
               className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize ${STATUS_STYLES[lead.status] ?? STATUS_STYLES.new}`}
             >
               {lead.status}
             </span>
+            {conversation && (
+              <span className="inline-flex rounded-full border border-violet-500/40 bg-violet-500/10 px-2.5 py-1 text-[11px] font-semibold text-violet-600 dark:text-violet-400">
+                Assistant chat
+              </span>
+            )}
+            {conversation?.lead_score && (
+              <span
+                className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold ${SCORE_STYLES[conversation.lead_score] ?? SCORE_STYLES.Cold}`}
+              >
+                {conversation.lead_score} lead
+              </span>
+            )}
+            {conversation?.language_label && (
+              <span className="inline-flex rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-muted">
+                {conversation.language_label}
+              </span>
+            )}
           </div>
           <a
-            href={`mailto:${lead.work_email}`}
+            href={`mailto:${e.email}`}
             className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:text-accent"
           >
             <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-            {lead.work_email}
+            {e.email}
           </a>
-          {lead.phone && (
+          {e.phone && (
             <a
-              href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`}
+              href={`tel:${e.phone.replace(/[^\d+]/g, "")}`}
               className="ml-4 inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:text-accent"
             >
               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-              {lead.phone}
+              {e.phone}
             </a>
           )}
           <p className="mt-0.5 text-xs text-muted">Received {formatDate(lead.created_at)}</p>
@@ -143,20 +209,51 @@ export function LeadRowCard({
       <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wider text-muted">Phone Number</dt>
-          <dd className="mt-1 text-ink">{lead.phone ?? "—"}</dd>
+          <dd className="mt-1 text-ink">{e.phone ?? "—"}</dd>
         </div>
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wider text-muted">Company / Website</dt>
-          <dd className="mt-1 text-ink">{lead.company ?? "—"}</dd>
+          <dd className="mt-1 text-ink">{e.company ?? "—"}</dd>
         </div>
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wider text-muted">Service Needed</dt>
-          <dd className="mt-1 text-ink">{lead.service_needed ?? "—"}</dd>
+          <dd className="mt-1 text-ink">{e.service ?? "—"}</dd>
         </div>
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wider text-muted">Estimated Budget</dt>
-          <dd className="mt-1 text-ink">{lead.estimated_budget ?? "—"}</dd>
+          <dd className="mt-1 text-ink">{e.budget ?? "—"}</dd>
         </div>
+        {conversation?.timeline && (
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wider text-muted">Timeline</dt>
+            <dd className="mt-1 text-ink">{conversation.timeline}</dd>
+          </div>
+        )}
+        {conversation?.preferred_method && (
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wider text-muted">Preferred Contact Method</dt>
+            <dd className="mt-1 text-ink">{conversation.preferred_method}</dd>
+          </div>
+        )}
+        {conversation?.best_time && (
+          <div>
+            <dt className="text-xs font-semibold uppercase tracking-wider text-muted">Best Time to Reach</dt>
+            <dd className="mt-1 text-ink">{conversation.best_time}</dd>
+          </div>
+        )}
+        {conversation?.goal_problem && (
+          <div className="sm:col-span-2">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-muted">Goal / Problem (visitor&apos;s words)</dt>
+            <dd className="mt-1 text-ink">{conversation.goal_problem}</dd>
+          </div>
+        )}
+        {conversation?.requested_direct_contact && (
+          <div className="sm:col-span-2">
+            <span className="inline-flex rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+              Requested direct contact
+            </span>
+          </div>
+        )}
         <div>
           <dt className="text-xs font-semibold uppercase tracking-wider text-muted">Pipeline Status</dt>
           <dd className="mt-1.5">
@@ -188,12 +285,50 @@ export function LeadRowCard({
         </div>
       </dl>
 
-      {lead.project_brief && (
+      {e.brief && (
         <div className="mt-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">Project Brief</p>
           <p className="mt-1.5 whitespace-pre-wrap rounded-xl border border-line bg-canvas px-4 py-3 text-sm leading-relaxed text-ink">
-            {lead.project_brief}
+            {e.brief}
           </p>
+        </div>
+      )}
+
+      {answerEntries.length > 0 && (
+        <div className="mt-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">Discovery Answers</p>
+          <dl className="mt-1.5 space-y-2 rounded-xl border border-line bg-canvas px-4 py-3 text-sm">
+            {answerEntries.map(([key, value]) => (
+              <div key={key} className="flex flex-col gap-0.5 sm:flex-row sm:gap-3">
+                <dt className="shrink-0 font-semibold text-muted sm:w-44">{ANSWER_LABELS[key] ?? key}</dt>
+                <dd className="text-ink">{String(value)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
+      {conversation && (
+        <div className="mt-5">
+          <button
+            type="button"
+            onClick={() => setShowChat((v) => !v)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-violet-500/50 hover:text-violet-600 dark:hover:text-violet-400"
+            aria-expanded={showChat}
+          >
+            <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+            {showChat ? "Hide chat transcript" : "Show chat transcript"}
+            <span className="text-muted">({messages.length} messages)</span>
+            {showChat ? <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" /> : <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />}
+          </button>
+          <p className="mt-1.5 text-[11px] text-muted">
+            Chat status: {conversation.status} · last activity {formatDate(conversation.last_message_at)}
+          </p>
+          {showChat && (
+            <div className="mt-2">
+              <TranscriptList messages={messages} />
+            </div>
+          )}
         </div>
       )}
     </article>

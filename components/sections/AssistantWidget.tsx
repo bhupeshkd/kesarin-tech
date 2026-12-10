@@ -6,8 +6,16 @@
  * Stage 0 pre-chat contact form (name required, phone optional, consent required)
  * → greeting + six starting options → one-question-at-a-time discovery (max 6)
  * → recommendation with version-one scope → staged lead capture → brief review →
- * submit on explicit confirmation via the existing leads persistence path.
- * Rules/copy live in lib/assistant-flow.ts; answers stay deterministic and honest.
+ * submit on explicit confirmation.
+ *
+ * Incremental persistence: submitting the pre-chat form immediately creates an
+ * `assistant_conversations` row; every message is appended to
+ * `assistant_messages`; the moment a phone number or email is known a linked
+ * `leads` row is created (status "new") and updated as the visitor shares
+ * more details — nothing waits for the final brief confirmation. Final
+ * confirm updates that same lead row with the full brief (or inserts one if
+ * incremental saving was unavailable, e.g. SQL not yet run). Rules/copy live
+ * in lib/assistant-flow.ts; answers stay deterministic and honest.
  */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -41,6 +49,7 @@ import {
   type OfferingId,
   type ReplyLanguage,
 } from "@/lib/assistant-flow";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { whatsappUrl } from "@/lib/site-helpers";
 
@@ -86,6 +95,12 @@ interface FlowState {
   replyLanguage: ReplyLanguage;
   briefEnglishNoticeShown: boolean;
   otherLanguageNoticeShown: boolean;
+  /** Incremental-saving ids (Supabase rows captured as soon as they exist). */
+  sessionId?: string;
+  conversationId?: string;
+  leadId?: string;
+  /** True once a usable phone/email is known to the server (lead row created). */
+  leadSaved: boolean;
 }
 
 const INITIAL_STATE: FlowState = {
@@ -103,14 +118,17 @@ const INITIAL_STATE: FlowState = {
   replyLanguage: "english",
   briefEnglishNoticeShown: false,
   otherLanguageNoticeShown: false,
+  leadSaved: false,
 };
 
-const STORAGE_KEY = "kesarintech-assistant-flow-v3";
+const STORAGE_KEY = "kesarintech-assistant-flow-v4";
 const MAX_INPUT = 500;
 // Canonical synthetic labels for button clicks. Localized buttons send their
 // English equivalents through handleUserText so language detection never
 // flips just because the visitor tapped a button.
 const SYNTHETIC_TEXTS = new Set(["I want to talk to a human", "Yes, prepare the brief", "Want more detail", "I want to edit something"]);
+
+let dbReadyFlag = false;
 
 type Props = { contactEmail: string; whatsappNumber?: string };
 
@@ -135,6 +153,7 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
   flowRef.current = flow;
 
   useEffect(() => {
+    dbReadyFlag = typeof window !== "undefined" && isSupabaseConfigured();
     try {
       const raw = sessionStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -193,9 +212,11 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
 
   const say = (text: string) => {
     setMessages((m) => [...m, { id: nextId.current++, role: "assistant", text }]);
+    persist(flowRef.current, { role: "assistant", text });
   };
   const sayUser = (text: string) => {
     setMessages((m) => [...m, { id: nextId.current++, role: "user", text }]);
+    persist(flowRef.current, { role: "user", text });
   };
   const sayDelayed = (text: string) => {
     setTyping(true);
@@ -203,11 +224,170 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
     const timer = window.setTimeout(() => {
       setMessages((m) => [...m, { id: nextId.current++, role: "assistant", text }]);
       setTyping(false);
+      persist(flowRef.current, { role: "assistant", text });
     }, delay);
     timers.current.push(timer);
   };
   const firstName = (full: string) => full.trim().split(/\s+/)[0] ?? full;
   const patchFlow = (patch: Partial<FlowState>) => setFlow((f) => ({ ...f, ...patch }));
+
+  // ---------------------------------------------------------------------------
+  // Incremental persistence (fire-and-forget; chat never waits on the network)
+  // ---------------------------------------------------------------------------
+  const db = (): SupabaseClient | null => {
+    if (!dbReadyFlag || !isSupabaseConfigured()) return null;
+    try {
+      return createClient();
+    } catch {
+      return null;
+    }
+  };
+
+  const scoreFor = (f: FlowState) =>
+    scoreLead({
+      problemDefined: Boolean(f.goalProblem || f.offering),
+      timeline: f.timeline ?? f.answers.launch,
+      budget: f.budget ?? f.answers.budget,
+      phone: f.phone,
+      email: f.email,
+    });
+
+  const conversationSnapshot = (f: FlowState): Record<string, unknown> => ({
+    session_id: f.sessionId ?? "",
+    lead_id: f.leadId ?? null,
+    visitor_name: f.name?.trim() || null,
+    visitor_phone: f.phone?.trim() || null,
+    visitor_email: f.email?.trim() || null,
+    company: (f.company ?? f.answers.businessType)?.trim() || null,
+    service_needed: f.offering ? OFFERINGS[f.offering].name : null,
+    estimated_budget: (f.budget ?? f.answers.budget)?.trim() || null,
+    timeline: (f.timeline ?? f.answers.launch)?.trim() || null,
+    preferred_method: f.preferredMethod?.trim() || null,
+    best_time: f.bestTime?.trim() || null,
+    goal_problem: f.goalProblem?.trim() || null,
+    language_mode: f.languageMode,
+    language_label: f.languageMode === "english" ? "English" : f.languageMode === "hindi" ? "Hindi" : f.languageMode === "hinglish" ? "Hinglish" : "Mixed (English + Hindi)",
+    phase: f.phase,
+    status: f.submitted ? "submitted" : f.phase === "brief" ? "brief_ready" : "open",
+    lead_score: scoreFor(f),
+    answers: f.answers,
+    brief_text: f.phase === "brief" || f.submitted ? buildBriefText(briefDataFor(f)).slice(0, 4000) : null,
+    requested_direct_contact: Boolean(f.requestedDirectContact),
+    last_message_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  });
+
+  const newUuid = (): string =>
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}-4000-8000-${Math.random().toString(16).slice(2).padStart(12, "0")}`;
+
+  const upsertConversation = async (f: FlowState): Promise<void> => {
+    const client = db();
+    if (!client || !f.sessionId) return;
+    const conversationId = f.conversationId ?? newUuid();
+    const row = { id: conversationId, ...conversationSnapshot(f) };
+    const { error } = await client
+      .from("assistant_conversations")
+      .upsert(row, { onConflict: "session_id" });
+    if (error) throw error;
+    if (conversationId !== f.conversationId) {
+      const next: FlowState = { ...flowRef.current, conversationId };
+      flowRef.current = next;
+      setFlow(next);
+    }
+  };
+
+  const leadPayload = (f: FlowState): Record<string, unknown> => {
+    const company = (f.company ?? f.answers.businessType ?? "").trim();
+    const serviceNeeded = f.offering ? OFFERINGS[f.offering].name : "Something Else / Not Sure Yet";
+    const score = scoreFor(f);
+    const brief = buildBriefText(briefDataFor(f));
+    const notes = `${brief}\n\nAssistant notes — Lead score: ${score}${f.offering ? `\nDiscovery: ${JSON.stringify(f.answers)}` : ""}${f.languageMode !== "english" ? `\nConversation language: ${f.languageMode}` : ""}`;
+    return {
+      full_name: f.name.trim() || "Assistant visitor",
+      work_email: f.email?.trim() || f.phone?.trim() || "not-provided@example.com",
+      phone: f.phone?.trim() || null,
+      company: company || null,
+      service_needed: serviceNeeded,
+      estimated_budget: (f.budget ?? f.answers.budget) || null,
+      project_brief: notes.slice(0, 4000),
+      status: "new",
+    };
+  };
+
+  /** Create the linked leads row as soon as a phone/email is known; update it afterwards. */
+  const ensureLeadSaved = async (f: FlowState): Promise<void> => {
+    const client = db();
+    if (!client || !f.sessionId) return;
+    const hasContact = Boolean(f.phone?.trim() || f.email?.trim());
+    if (!hasContact && !f.leadId) return;
+    const payload = leadPayload(f);
+    let leadId = f.leadId;
+    if (!leadId) {
+      // Client-generated id: anon has no SELECT on leads, so no RETURNING read.
+      leadId = newUuid();
+      const { error } = await client.from("leads").insert({ id: leadId, ...payload });
+      if (error) {
+        if (error.code === "42703" || /phone/i.test(error.message)) {
+          const { phone: _omit, ...withoutPhone } = payload;
+          const retry = await client.from("leads").insert({ id: leadId, ...withoutPhone });
+          if (retry.error) throw retry.error;
+        } else {
+          throw error;
+        }
+      }
+      if (leadId && f.conversationId) {
+        await client.from("assistant_conversations").update({ lead_id: leadId }).eq("id", f.conversationId);
+      }
+    } else {
+      const { phone: _omit, ...withoutPhone } = payload;
+      const { error } = await client.from("leads").update(payload).eq("id", leadId);
+      if (error && (error.code === "42703" || /phone/i.test(error.message))) {
+        const retry = await client.from("leads").update(withoutPhone).eq("id", leadId);
+        if (retry.error) throw retry.error;
+      } else if (error) {
+        throw error;
+      }
+    }
+    if (leadId && leadId !== f.leadId) {
+      const next: FlowState = { ...flowRef.current, leadId, leadSaved: true, conversationId: flowRef.current.conversationId };
+      flowRef.current = next;
+      setFlow(next);
+    } else if (!f.leadSaved) {
+      const next: FlowState = { ...flowRef.current, leadSaved: true };
+      flowRef.current = next;
+      setFlow(next);
+    }
+  };
+
+  const appendMessage = async (role: "user" | "assistant", text: string, phase?: string): Promise<void> => {
+    const f = flowRef.current;
+    const client = db();
+    if (!client || !f.sessionId || !f.conversationId) return;
+    const clean = role === "user" && detectSensitive(text) === "secret" ? "[Sensitive content redacted]" : text.slice(0, 2000);
+    const { error } = await client.from("assistant_messages").insert({
+      conversation_id: f.conversationId,
+      lead_id: f.leadId ?? null,
+      role,
+      text: clean,
+      phase: phase ?? f.phase,
+    });
+    if (error) throw error;
+  };
+
+  const persist = (f: FlowState, message?: { role: "user" | "assistant"; text: string }) => {
+    const p = (async () => {
+      await upsertConversation(f);
+      if (message) await appendMessage(message.role, message.text, f.phase);
+      await ensureLeadSaved(flowRef.current);
+      // Re-upsert so lead_id/score reflect any lead just created.
+      await upsertConversation(flowRef.current);
+    })().catch(() => {
+      /* Offline or SQL not yet run — chat continues; final submit has its own fallback. */
+    });
+    void p;
+  };
 
   const submitPrechat = (skipPhone: boolean) => {
     const name = preName.trim();
@@ -219,14 +399,27 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
     if (email && !isValidEmail(email)) return setPreError("That email doesn't look right — fix it or leave it blank for now.");
     if (!consent) return setPreError("Please tick the consent box to continue.");
     setPreError("");
-    setFlow({
+    const next: FlowState = {
       ...INITIAL_STATE,
       phase: "intent",
       name,
       phone: !skipPhone && phone ? phone : undefined,
       email: email || undefined,
       phoneSkipped: skipPhone,
-    });
+      sessionId: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+    };
+    setFlow(next);
+    flowRef.current = next;
+    // Save immediately: conversation row now; a linked lead row right away if
+    // a phone/email was provided. Fire-and-forget — never blocks the chat.
+    void (async () => {
+      try {
+        await upsertConversation(next);
+        if (next.phone || next.email) await ensureLeadSaved(flowRef.current);
+      } catch {
+        /* offline / SQL pending — final brief submit still has its fallback */
+      }
+    })();
     say(localizedGreeting(firstName(name), "english"));
   };
 
@@ -325,10 +518,31 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
           project_brief: briefText.slice(0, 2000),
           status: "new",
         };
-        let { error } = await supabase.from("leads").insert(lead);
-        if (error && (error.code === "42703" || /phone/i.test(error.message))) {
-          const { phone: _omit, ...leadWithoutPhone } = lead;
-          ({ error } = await supabase.from("leads").insert(leadWithoutPhone));
+        const stripPhone = (row: Record<string, unknown>) => {
+          const { phone: _omit, ...rest } = row;
+          void _omit;
+          return rest;
+        };
+        let error: { message: string; code?: string } | null = null;
+        if (f.leadId) {
+          // Lead already created incrementally — update it with the final brief.
+          const upd = await supabase.from("leads").update(lead).eq("id", f.leadId);
+          error = upd.error;
+          if (error && (error.code === "42703" || /phone/i.test(error.message))) {
+            ({ error } = await supabase.from("leads").update(stripPhone(lead)).eq("id", f.leadId));
+          }
+        } else {
+          // Client-generated id (anon cannot read leads back for RETURNING).
+          const newId = newUuid();
+          const ins = await supabase.from("leads").insert({ id: newId, ...lead });
+          error = ins.error;
+          if (error && (error.code === "42703" || /phone/i.test(error.message))) {
+            const retry = await supabase.from("leads").insert({ id: newId, ...stripPhone(lead) });
+            error = retry.error;
+          }
+          if (!error && f.conversationId) {
+            void supabase.from("assistant_conversations").update({ lead_id: newId }).eq("id", f.conversationId);
+          }
         }
         if (error) throw new Error(error.message);
       } else {
@@ -350,6 +564,16 @@ export default function AssistantWidget({ contactEmail, whatsappNumber = "" }: P
       const done = { ...flowRef.current, phase: "done" as Phase, submitted: true };
       setFlow(done);
       flowRef.current = done;
+      if (isSupabaseConfigured()) {
+        void (async () => {
+          try {
+            await upsertConversation(done);
+            await appendMessage("assistant", assistantCopy(done.replyLanguage ?? "english").briefSentText, "done");
+          } catch {
+            /* best-effort */
+          }
+        })();
+      }
       say(assistantCopy(flowRef.current.replyLanguage ?? "english").briefSentText);
     } catch {
       say(assistantCopy(flowRef.current.replyLanguage ?? "english").briefSendError);

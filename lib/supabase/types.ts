@@ -67,6 +67,45 @@ export interface TechStackRow {
   is_visible: boolean;
 }
 
+export type AssistantConversationStatus = "open" | "brief_ready" | "submitted" | "abandoned";
+
+export interface AssistantConversationRow {
+  id: string;
+  session_id: string;
+  lead_id: string | null;
+  visitor_name: string | null;
+  visitor_phone: string | null;
+  visitor_email: string | null;
+  company: string | null;
+  service_needed: string | null;
+  estimated_budget: string | null;
+  timeline: string | null;
+  preferred_method: string | null;
+  best_time: string | null;
+  goal_problem: string | null;
+  language_mode: string | null;
+  language_label: string | null;
+  phase: string | null;
+  status: AssistantConversationStatus;
+  lead_score: "Hot" | "Warm" | "Cold" | null;
+  answers: Record<string, string> | null;
+  brief_text: string | null;
+  requested_direct_contact: boolean;
+  started_at: string;
+  last_message_at: string;
+  updated_at: string;
+}
+
+export interface AssistantMessageRow {
+  id: string;
+  conversation_id: string;
+  lead_id: string | null;
+  role: "user" | "assistant";
+  text: string;
+  phase: string | null;
+  created_at: string;
+}
+
 export interface LeadRow {
   id: string;
   full_name: string;
